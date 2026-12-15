@@ -154,11 +154,11 @@ li.empty {
 
 <div class="section">
 <div class="section-title">Last 30 days</div>
-<div class="bar"><span class="segment" style="background-color: #3178c6; width: 63.248%;"></span><span class="segment" style="background-color: #3572A5; width: 12.483%;"></span><span class="segment" style="background-color: #dea584; width: 8.356%;"></span><span class="segment" style="background-color: #f1e05a; width: 4.482%;"></span><span class="segment" style="background-color: #89e051; width: 3.427%;"></span><span class="segment" style="background-color: #e34c26; width: 2.891%;"></span><span class="segment other" style="width: 5.113%;"></span></div>
-<ul><li style="animation-delay: 200ms;"><span class="dot" style="background-color: #3178c6;"></span><span class="lang">TypeScript</span><span class="percent">63.2%</span></li>
-<li style="animation-delay: 280ms;"><span class="dot" style="background-color: #3572A5;"></span><span class="lang">Python</span><span class="percent">12.5%</span></li>
-<li style="animation-delay: 360ms;"><span class="dot" style="background-color: #dea584;"></span><span class="lang">Rust</span><span class="percent">8.4%</span></li>
-<li style="animation-delay: 440ms;"><span class="dot" style="background-color: #f1e05a;"></span><span class="lang">JavaScript</span><span class="percent">4.5%</span></li>
+<div class="bar"><span class="segment" style="background-color: #3178c6; width: 62.579%;"></span><span class="segment" style="background-color: #3572A5; width: 13.335%;"></span><span class="segment" style="background-color: #dea584; width: 8.267%;"></span><span class="segment" style="background-color: #f1e05a; width: 4.434%;"></span><span class="segment" style="background-color: #89e051; width: 3.390%;"></span><span class="segment" style="background-color: #e34c26; width: 2.860%;"></span><span class="segment other" style="width: 5.134%;"></span></div>
+<ul><li style="animation-delay: 200ms;"><span class="dot" style="background-color: #3178c6;"></span><span class="lang">TypeScript</span><span class="percent">62.6%</span></li>
+<li style="animation-delay: 280ms;"><span class="dot" style="background-color: #3572A5;"></span><span class="lang">Python</span><span class="percent">13.3%</span></li>
+<li style="animation-delay: 360ms;"><span class="dot" style="background-color: #dea584;"></span><span class="lang">Rust</span><span class="percent">8.3%</span></li>
+<li style="animation-delay: 440ms;"><span class="dot" style="background-color: #f1e05a;"></span><span class="lang">JavaScript</span><span class="percent">4.4%</span></li>
 <li style="animation-delay: 520ms;"><span class="dot" style="background-color: #89e051;"></span><span class="lang">Shell</span><span class="percent">3.4%</span></li>
 <li style="animation-delay: 600ms;"><span class="dot" style="background-color: #e34c26;"></span><span class="lang">HTML</span><span class="percent">2.9%</span></li>
 <li style="animation-delay: 680ms;"><span class="dot other"></span><span class="lang">Other</span><span class="percent">5.1%</span></li>
@@ -167,11 +167,11 @@ li.empty {
 
 <div class="section">
 <div class="section-title">Last 12 months</div>
-<div class="bar"><span class="segment" style="background-color: #3178c6; width: 66.358%;"></span><span class="segment" style="background-color: #3572A5; width: 10.674%;"></span><span class="segment" style="background-color: #dea584; width: 6.827%;"></span><span class="segment" style="background-color: #f1e05a; width: 4.660%;"></span><span class="segment" style="background-color: #89e051; width: 2.802%;"></span><span class="segment" style="background-color: #e34c26; width: 2.421%;"></span><span class="segment other" style="width: 6.258%;"></span></div>
-<ul><li style="animation-delay: 600ms;"><span class="dot" style="background-color: #3178c6;"></span><span class="lang">TypeScript</span><span class="percent">66.4%</span></li>
-<li style="animation-delay: 680ms;"><span class="dot" style="background-color: #3572A5;"></span><span class="lang">Python</span><span class="percent">10.7%</span></li>
+<div class="bar"><span class="segment" style="background-color: #3178c6; width: 65.783%;"></span><span class="segment" style="background-color: #3572A5; width: 11.387%;"></span><span class="segment" style="background-color: #dea584; width: 6.767%;"></span><span class="segment" style="background-color: #f1e05a; width: 4.620%;"></span><span class="segment" style="background-color: #89e051; width: 2.778%;"></span><span class="segment" style="background-color: #e34c26; width: 2.400%;"></span><span class="segment other" style="width: 6.265%;"></span></div>
+<ul><li style="animation-delay: 600ms;"><span class="dot" style="background-color: #3178c6;"></span><span class="lang">TypeScript</span><span class="percent">65.8%</span></li>
+<li style="animation-delay: 680ms;"><span class="dot" style="background-color: #3572A5;"></span><span class="lang">Python</span><span class="percent">11.4%</span></li>
 <li style="animation-delay: 760ms;"><span class="dot" style="background-color: #dea584;"></span><span class="lang">Rust</span><span class="percent">6.8%</span></li>
-<li style="animation-delay: 840ms;"><span class="dot" style="background-color: #f1e05a;"></span><span class="lang">JavaScript</span><span class="percent">4.7%</span></li>
+<li style="animation-delay: 840ms;"><span class="dot" style="background-color: #f1e05a;"></span><span class="lang">JavaScript</span><span class="percent">4.6%</span></li>
 <li style="animation-delay: 920ms;"><span class="dot" style="background-color: #89e051;"></span><span class="lang">Shell</span><span class="percent">2.8%</span></li>
 <li style="animation-delay: 1000ms;"><span class="dot" style="background-color: #e34c26;"></span><span class="lang">HTML</span><span class="percent">2.4%</span></li>
 <li style="animation-delay: 1080ms;"><span class="dot other"></span><span class="lang">Other</span><span class="percent">6.3%</span></li>
