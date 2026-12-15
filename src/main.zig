@@ -31,6 +31,7 @@ fn logFn(
 
 const embedded_overview_template = @embedFile("templates/overview.svg");
 const embedded_languages_template = @embedFile("templates/languages.svg");
+const embedded_strip_template = @embedFile("templates/strip.svg");
 
 const Args = struct {
     access_token: ?[]const u8 = null,
@@ -45,8 +46,10 @@ const Args = struct {
     repo_author_aliases: ?[]const u8 = null,
     overview_output_file: ?[]const u8 = null,
     languages_output_file: ?[]const u8 = null,
+    strip_output_file: ?[]const u8 = null,
     overview_template: ?[]const u8 = null,
     languages_template: ?[]const u8 = null,
+    strip_template: ?[]const u8 = null,
     max_retries: ?usize = 25,
     version: bool = false,
     dump_overview_template: ?[]const u8 = null,
@@ -252,6 +255,26 @@ pub fn main(init: std.process.Init) !void {
                     .month_bar = langs.month_bar,
                     .year_bar = langs.year_bar,
                     .language_rows = langs.rows,
+                },
+            ),
+        );
+
+        const strip = try render.languageStrip(a, month, language_colors);
+        try writeFile(
+            io,
+            args.strip_output_file orelse "strip.svg",
+            try templateFill(
+                a,
+                if (args.strip_template) |template|
+                    try readFile(a, io, template)
+                else
+                    embedded_strip_template,
+                .{
+                    .updated = updated,
+                    .month_commits = month.commits,
+                    .month_repos = month.repos,
+                    .strip_bar = strip.bar,
+                    .strip_legend = strip.legend,
                 },
             ),
         );

@@ -12,6 +12,7 @@
   --text-quiet: #4b5563;
   --muted: #59636e;
   --track: #e6ebf1;
+  --other: #cbd5e1;
   --accent: #0969da;
 }
 
@@ -25,6 +26,7 @@
   --text-quiet: #9da7b3;
   --muted: #9da7b3;
   --track: #21262d;
+  --other: #484f58;
   --accent: #4493f8;
 }
 
@@ -94,7 +96,7 @@
 }
 
 .segment.other {
-  background-color: var(--muted);
+  background-color: var(--other);
 }
 
 .segment:last-child {
@@ -146,7 +148,7 @@
 }
 
 .dot.other {
-  background-color: var(--muted);
+  background-color: var(--other);
 }
 
 .lang {

@@ -92,6 +92,124 @@ pub fn xmlEscape(a: std.mem.Allocator, s: []const u8) ![]const u8 {
 
 /// Number of named languages in the comparison table; the rest are grouped as "Other"
 const legend_size = 5;
+/// Number of named languages in the compact profile strip
+const strip_size = 4;
+
+fn displayColor(lang: []const u8, language_colors: std.array_hash_map.String([]const u8)) []const u8 {
+    // Disambiguate Python from TypeScript blue and enrich pale Rust swatch
+    if (std.mem.eql(u8, lang, "Python")) return "#2ea88a";
+    if (std.mem.eql(u8, lang, "Rust")) return "#e07a5f";
+    if (std.mem.eql(u8, lang, "JavaScript")) return "#eab308";
+    return language_colors.get(lang) orelse "#8b949e";
+}
+
+pub const LanguageStrip = struct {
+    bar: []const u8,
+    legend: []const u8,
+};
+
+/// Renders a single pure-SVG stacked bar and inline tspan legend for the 30-day strip
+pub fn languageStrip(
+    a: std.mem.Allocator,
+    window: Window,
+    language_colors: std.array_hash_map.String([]const u8),
+) !LanguageStrip {
+    if (window.languages_total == 0) {
+        return .{
+            .bar = "",
+            .legend = if (window.commits == 0)
+                "<tspan class=\"pct\">No commits in the last 30 days</tspan>"
+            else
+                "<tspan class=\"pct\">No language data</tspan>",
+        };
+    }
+
+    const bar_width: f64 = 680.0;
+    const gap: f64 = 1.5;
+    const total_f: f64 = @floatFromInt(window.languages_total);
+
+    const n_named = @min(window.languages.count(), strip_size);
+    var named_sum: u64 = 0;
+    for (window.languages.values()[0..n_named]) |sz| {
+        named_sum += sz;
+    }
+    const other_size = window.languages_total - named_sum;
+    const has_other = other_size > 0;
+    const seg_count = n_named + @as(usize, if (has_other) 1 else 0);
+
+    // Largest-remainder rounding so displayed integer percentages always sum to 100
+    var rounded: [strip_size + 1]u64 = .{0} ** (strip_size + 1);
+    var remainders: [strip_size + 1]f64 = .{0.0} ** (strip_size + 1);
+    var pct_sum: u64 = 0;
+    for (0..seg_count) |i| {
+        const sz = if (i < n_named) window.languages.values()[i] else other_size;
+        const exact = 100.0 * @as(f64, @floatFromInt(sz)) / total_f;
+        const fl = @floor(exact);
+        rounded[i] = @intFromFloat(fl);
+        remainders[i] = exact - fl;
+        pct_sum += rounded[i];
+    }
+    while (pct_sum < 100) : (pct_sum += 1) {
+        var best_i: usize = 0;
+        var best_r: f64 = -1.0;
+        for (0..seg_count) |i| {
+            if (remainders[i] > best_r) {
+                best_r = remainders[i];
+                best_i = i;
+            }
+        }
+        rounded[best_i] += 1;
+        remainders[best_i] = -1.0;
+    }
+
+    var bar: std.ArrayList(u8) = .empty;
+    var legend: std.ArrayList(u8) = .empty;
+    var cursor: f64 = 0.0;
+
+    for (window.languages.keys()[0..n_named], window.languages.values()[0..n_named], 0..) |lang, sz, i| {
+        const frac = @as(f64, @floatFromInt(sz)) / total_f;
+        const raw_w = frac * bar_width;
+        const is_last = (i + 1 == seg_count);
+        const draw_w = if (is_last) @max(0.0, bar_width - cursor) else @max(0.0, raw_w - gap);
+        const color = displayColor(lang, language_colors);
+        const escaped = try xmlEscape(a, lang);
+        const pct = rounded[i];
+
+        if (draw_w > 0.0) {
+            try bar.print(a,
+                \\<rect x="{d:.2}" y="38" width="{d:.2}" height="8" fill="{s}" />
+                \\
+            , .{ cursor, draw_w, color });
+        }
+        cursor += raw_w;
+
+        if (i == 0) {
+            try legend.print(a,
+                \\<tspan fill="{s}">●</tspan><tspan class="lang"> {s}</tspan><tspan class="pct"> {d}%</tspan>
+            , .{ color, escaped, pct });
+        } else {
+            try legend.print(a,
+                \\<tspan dx="14" fill="{s}">●</tspan><tspan class="lang"> {s}</tspan><tspan class="pct"> {d}%</tspan>
+            , .{ color, escaped, pct });
+        }
+    }
+
+    if (has_other) {
+        const draw_w = @max(0.0, bar_width - cursor);
+        const pct = rounded[n_named];
+        if (draw_w > 0.0) {
+            try bar.print(a,
+                \\<rect x="{d:.2}" y="38" width="{d:.2}" height="8" fill="var(--other)" />
+                \\
+            , .{ cursor, draw_w });
+        }
+        try legend.print(a,
+            \\<tspan dx="14" fill="var(--other)">●</tspan><tspan class="lang"> Other</tspan><tspan class="pct"> {d}%</tspan>
+        , .{pct});
+    }
+
+    return .{ .bar = bar.items, .legend = legend.items };
+}
 
 pub const LanguageComparison = struct {
     month_bar: []const u8,
@@ -164,7 +282,7 @@ pub fn languageComparison(
 
     for (top_langs.items, 0..) |lang, i| {
         const is_last = (i + 1 == total_rows);
-        const color = language_colors.get(lang) orelse "#8b949e";
+        const color = displayColor(lang, language_colors);
         const escaped_lang = try xmlEscape(a, lang);
         const m_size = month.languages.get(lang) orelse 0;
         const y_size = year.languages.get(lang) orelse 0;
@@ -270,6 +388,34 @@ test "languageComparison aligns top languages and groups other" {
     try std.testing.expect(std.mem.indexOf(u8, cmp.rows, "Rust") != null);
     try std.testing.expect(std.mem.indexOf(u8, cmp.rows, "—") != null);
     try std.testing.expect(std.mem.indexOf(u8, cmp.rows, "Other") == null);
-    try std.testing.expect(std.mem.indexOf(u8, cmp.month_bar, "#dea584") == null);
-    try std.testing.expect(std.mem.indexOf(u8, cmp.year_bar, "#dea584") != null);
+    try std.testing.expect(std.mem.indexOf(u8, cmp.month_bar, "#e07a5f") == null);
+    try std.testing.expect(std.mem.indexOf(u8, cmp.year_bar, "#e07a5f") != null);
+}
+
+test "languageStrip renders distinct colors and groups other" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+
+    var colors: std.array_hash_map.String([]const u8) = try .init(a, &.{}, &.{});
+    try colors.put(a, "TypeScript", "#3178c6");
+    try colors.put(a, "Python", "#3572A5");
+    try colors.put(a, "Rust", "#dea584");
+    try colors.put(a, "JavaScript", "#f1e05a");
+    try colors.put(a, "Shell", "#89e051");
+
+    var w: Window = try .init(a);
+    try w.languages.put(a, "TypeScript", 60);
+    try w.languages.put(a, "Python", 15);
+    try w.languages.put(a, "Rust", 10);
+    try w.languages.put(a, "JavaScript", 10);
+    try w.languages.put(a, "Shell", 5);
+    w.languages_total = 100;
+    w.commits = 10;
+
+    const strip = try languageStrip(a, w, colors);
+    try std.testing.expect(std.mem.indexOf(u8, strip.bar, "#2ea88a") != null);
+    try std.testing.expect(std.mem.indexOf(u8, strip.bar, "var(--other)") != null);
+    try std.testing.expect(std.mem.indexOf(u8, strip.legend, "TypeScript") != null);
+    try std.testing.expect(std.mem.indexOf(u8, strip.legend, "Other") != null);
 }

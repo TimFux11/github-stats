@@ -1,0 +1,89 @@
+<svg id="gh-dark-mode-only" width="680" height="82" viewBox="0 0 680 82" xmlns="http://www.w3.org/2000/svg">
+<style>
+#gh-dark-mode-only {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+  --hairline: #d8dee4;
+  --title: #1f2328;
+  --text: #1f2328;
+  --muted: #59636e;
+  --accent: #0d9488;
+  --track: #e6ebf1;
+  --other: #cbd5e1;
+}
+
+#gh-dark-mode-only:target {
+  --hairline: #21262d;
+  --title: #e6edf3;
+  --text: #e6edf3;
+  --muted: #8b949e;
+  --accent: #2dd4bf;
+  --track: #21262d;
+  --other: #484f58;
+}
+
+.kicker {
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  fill: var(--muted);
+}
+
+.accent {
+  fill: var(--accent);
+}
+
+.meta {
+  font-size: 12.5px;
+  fill: var(--muted);
+}
+
+.strong {
+  font-weight: 600;
+  fill: var(--title);
+}
+
+.sep {
+  fill: var(--muted);
+  opacity: 0.65;
+}
+
+.legend {
+  font-size: 12.5px;
+  fill: var(--muted);
+}
+
+.lang {
+  font-weight: 500;
+  fill: var(--text);
+}
+
+.pct {
+  fill: var(--muted);
+}
+
+.note {
+  font-size: 11.5px;
+  fill: var(--muted);
+  opacity: 0.85;
+}
+</style>
+<defs>
+<clipPath id="bar-clip">
+<rect x="0" y="38" width="680" height="8" rx="4" />
+</clipPath>
+</defs>
+
+<line x1="0" y1="0.5" x2="680" y2="0.5" stroke="var(--hairline)" stroke-width="1" />
+
+<text x="0" y="25" class="kicker"><tspan class="accent">RECENT ACTIVITY</tspan><tspan class="sep"> · </tspan><tspan>LAST 30 DAYS</tspan></text>
+<text x="680" y="25" text-anchor="end" class="meta"><tspan class="strong">{{ month_repos }}</tspan> active repos <tspan class="sep">·</tspan> <tspan class="strong">{{ month_commits }}</tspan> commits <tspan class="sep">·</tspan> {{ updated }}</text>
+
+<rect x="0" y="38" width="680" height="8" rx="4" fill="var(--track)" />
+<g clip-path="url(#bar-clip)">
+{{ strip_bar }}
+</g>
+
+<text x="0" y="67" class="legend">{{ strip_legend }}</text>
+<text x="680" y="67" text-anchor="end" class="note">by active repo size</text>
+</svg>
