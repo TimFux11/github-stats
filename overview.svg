@@ -1,29 +1,37 @@
-<svg id="gh-dark-mode-only" width="440" height="230" viewBox="0 0 440 230" xmlns="http://www.w3.org/2000/svg">
+<svg id="gh-dark-mode-only" width="440" height="280" viewBox="0 0 440 280" xmlns="http://www.w3.org/2000/svg">
 <style>
 #gh-dark-mode-only {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
   font-size: 14px;
   --bg: #ffffff;
   --border: #d0d7de;
+  --surface: #f3f5f7;
+  --hairline: #e6ebf1;
   --title: #1f2328;
-  --muted: #656d76;
   --text: #1f2328;
-  --cell: #f6f8fa;
+  --text-quiet: #4b5563;
+  --muted: #59636e;
   --accent: #0969da;
-  --green: #1a7f37;
-  --red: #cf222e;
+  --green: #23783b;
+  --green-quiet: #427d55;
+  --red: #b33a42;
+  --red-quiet: #a85960;
 }
 
 #gh-dark-mode-only:target {
   --bg: #0d1117;
   --border: #30363d;
+  --surface: #161b22;
+  --hairline: #21262d;
   --title: #e6edf3;
-  --muted: #8d96a0;
   --text: #e6edf3;
-  --cell: #161b22;
+  --text-quiet: #9da7b3;
+  --muted: #9da7b3;
   --accent: #4493f8;
-  --green: #3fb950;
-  --red: #f85149;
+  --green: #56b870;
+  --green-quiet: #4c9662;
+  --red: #df706b;
+  --red-quiet: #be6b67;
 }
 
 #background {
@@ -36,7 +44,7 @@
   box-sizing: border-box;
   width: 100%;
   height: 100%;
-  padding: 18px 20px 14px 20px;
+  padding: 18px 20px 18px 20px;
   color: var(--text);
 }
 
@@ -44,111 +52,125 @@
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  margin-bottom: 12px;
+  margin-bottom: 16px;
 }
 
 .title {
-  font-size: 16px;
+  font-size: 17.5px;
   font-weight: 600;
+  letter-spacing: -0.015em;
   color: var(--title);
 }
 
 .subtitle {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
 }
 
-.grid {
+.table {
   display: grid;
-  grid-template-columns: 1.3fr 1fr 1fr;
-  row-gap: 4px;
-  column-gap: 6px;
-  font-size: 13px;
-}
-
-.grid > div {
-  animation: fadeIn 0.6s ease-out backwards;
+  grid-template-columns: 1.42fr 1fr 1fr;
+  gap: 0;
 }
 
 .col-head {
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--accent);
+  letter-spacing: 0.05em;
   text-align: right;
-  padding: 0 10px 2px 0;
+  white-space: nowrap;
+}
+
+.col-head.col-30 {
+  color: var(--accent);
+  background: var(--surface);
+  border-radius: 8px 8px 0 0;
+  padding: 8px 12px 6px 12px;
+}
+
+.col-head.col-12 {
+  color: var(--muted);
+  padding: 8px 4px 6px 12px;
 }
 
 .label {
   display: flex;
   align-items: center;
+  font-size: 13.5px;
   color: var(--muted);
-  padding: 5px 0;
+  padding: 12px 10px 12px 0;
+  border-top: 1px solid var(--hairline);
 }
 
 .label svg {
   fill: var(--muted);
-  margin-right: 8px;
+  margin-right: 9px;
   flex-shrink: 0;
 }
 
-.value {
-  text-align: right;
-  font-weight: 600;
+.val {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  font-size: 14.5px;
   font-variant-numeric: tabular-nums;
-  background: var(--cell);
-  border-radius: 6px;
-  padding: 5px 10px;
+  border-top: 1px solid var(--hairline);
+  white-space: nowrap;
 }
 
-.add { color: var(--green); }
-.del { color: var(--red); }
-
-.footer {
-  margin-top: 10px;
-  font-size: 11px;
-  color: var(--muted);
-  animation: fadeIn 0.6s ease-out 900ms backwards;
+.val.col-30 {
+  font-weight: 600;
+  color: var(--text);
+  background: var(--surface);
+  padding: 12px 12px;
 }
 
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(4px); }
-  to { opacity: 1; transform: translateY(0); }
+.val.col-30.last {
+  border-radius: 0 0 8px 8px;
 }
+
+.val.col-12 {
+  font-weight: 500;
+  color: var(--text-quiet);
+  padding: 12px 4px 12px 12px;
+}
+
+.val.col-30.add { color: var(--green); }
+.val.col-12.add { color: var(--green-quiet); }
+.val.col-30.del { color: var(--red); }
+.val.col-12.del { color: var(--red-quiet); }
 </style>
-<rect x="0.5" y="0.5" width="439" height="229" rx="10" id="background" />
-<foreignObject x="0" y="0" width="440" height="230">
+<rect x="0.5" y="0.5" width="439" height="279" rx="10" id="background" />
+<foreignObject x="0" y="0" width="440" height="280">
 <div xmlns="http://www.w3.org/1999/xhtml" class="card">
 
 <div class="header">
-<span class="title">TimFux11's GitHub activity</span>
+<span class="title">GitHub activity</span>
 <span class="subtitle">own repos · Dec 15, 2026</span>
 </div>
 
-<div class="grid">
+<div class="table">
 <div></div>
-<div class="col-head">Last 30 days</div>
-<div class="col-head">Last 12 months</div>
+<div class="col-head col-30">Last 30 days</div>
+<div class="col-head col-12">Last 12 months</div>
 
-<div class="label" style="animation-delay: 100ms"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16"><path d="M11.93 8.5a4.002 4.002 0 0 1-7.86 0H.75a.75.75 0 0 1 0-1.5h3.32a4.002 4.002 0 0 1 7.86 0h3.32a.75.75 0 0 1 0 1.5Zm-1.43-.75a2.5 2.5 0 1 0-5 0 2.5 2.5 0 0 0 5 0Z"></path></svg>Commits</div>
-<div class="value" style="animation-delay: 150ms">5,985</div>
-<div class="value" style="animation-delay: 200ms">12,313</div>
+<div class="label"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="15" height="15"><path d="M11.93 8.5a4.002 4.002 0 0 1-7.86 0H.75a.75.75 0 0 1 0-1.5h3.32a4.002 4.002 0 0 1 7.86 0h3.32a.75.75 0 0 1 0 1.5Zm-1.43-.75a2.5 2.5 0 1 0-5 0 2.5 2.5 0 0 0 5 0Z"></path></svg>Commits</div>
+<div class="val col-30">5,985</div>
+<div class="val col-12">12,313</div>
 
-<div class="label" style="animation-delay: 250ms"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16"><path d="M7.75 2a.75.75 0 0 1 .75.75V7h4.25a.75.75 0 0 1 0 1.5H8.5v4.25a.75.75 0 0 1-1.5 0V8.5H2.75a.75.75 0 0 1 0-1.5H7V2.75A.75.75 0 0 1 7.75 2Z"></path></svg>Lines added</div>
-<div class="value add" style="animation-delay: 300ms">+1,504,936</div>
-<div class="value add" style="animation-delay: 350ms">+3,593,669</div>
+<div class="label"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="15" height="15"><path d="M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5a.75.75 0 0 1 0-1.5h1.75v-2h-8a1 1 0 0 0-.714 1.7.75.75 0 1 1-1.072 1.05A2.495 2.495 0 0 1 2 11.5Zm10.5-1h-8a1 1 0 0 0-1 1v6.708A2.486 2.486 0 0 1 4.5 9h8ZM5 12.25a.25.25 0 0 1 .25-.25h3.5a.25.25 0 0 1 .25.25v3.25a.25.25 0 0 1-.4.2l-1.45-1.087a.249.249 0 0 0-.3 0L5.4 15.7a.25.25 0 0 1-.4-.2Z"></path></svg>Active repos</div>
+<div class="val col-30">13</div>
+<div class="val col-12">23</div>
 
-<div class="label" style="animation-delay: 400ms"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16"><path d="M2 7.75A.75.75 0 0 1 2.75 7h10a.75.75 0 0 1 0 1.5h-10A.75.75 0 0 1 2 7.75Z"></path></svg>Lines removed</div>
-<div class="value del" style="animation-delay: 450ms">−828,397</div>
-<div class="value del" style="animation-delay: 500ms">−1,129,878</div>
+<div class="label"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="15" height="15"><path d="M7.75 2a.75.75 0 0 1 .75.75V7h4.25a.75.75 0 0 1 0 1.5H8.5v4.25a.75.75 0 0 1-1.5 0V8.5H2.75a.75.75 0 0 1 0-1.5H7V2.75A.75.75 0 0 1 7.75 2Z"></path></svg>Lines added</div>
+<div class="val col-30 add">+1,504,936</div>
+<div class="val col-12 add">+3,593,669</div>
 
-<div class="label" style="animation-delay: 550ms"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16"><path d="M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5a.75.75 0 0 1 0-1.5h1.75v-2h-8a1 1 0 0 0-.714 1.7.75.75 0 1 1-1.072 1.05A2.495 2.495 0 0 1 2 11.5Zm10.5-1h-8a1 1 0 0 0-1 1v6.708A2.486 2.486 0 0 1 4.5 9h8ZM5 12.25a.25.25 0 0 1 .25-.25h3.5a.25.25 0 0 1 .25.25v3.25a.25.25 0 0 1-.4.2l-1.45-1.087a.249.249 0 0 0-.3 0L5.4 15.7a.25.25 0 0 1-.4-.2Z"></path></svg>Active repos</div>
-<div class="value" style="animation-delay: 600ms">13</div>
-<div class="value" style="animation-delay: 650ms">23</div>
+<div class="label"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="15" height="15"><path d="M2 7.75A.75.75 0 0 1 2.75 7h10a.75.75 0 0 1 0 1.5h-10A.75.75 0 0 1 2 7.75Z"></path></svg>Lines removed</div>
+<div class="val col-30 del last">−828,397</div>
+<div class="val col-12 del">−1,129,878</div>
 </div>
-
-<div class="footer">10 repository views in the past 14 days</div>
 
 </div>
 </foreignObject>
