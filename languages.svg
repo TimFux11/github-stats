@@ -12,6 +12,7 @@
   --text-quiet: #4b5563;
   --muted: #59636e;
   --track: #e6ebf1;
+  --other: #cbd5e1;
   --accent: #0969da;
 }
 
@@ -25,6 +26,7 @@
   --text-quiet: #9da7b3;
   --muted: #9da7b3;
   --track: #21262d;
+  --other: #484f58;
   --accent: #4493f8;
 }
 
@@ -94,7 +96,7 @@
 }
 
 .segment.other {
-  background-color: var(--muted);
+  background-color: var(--other);
 }
 
 .segment:last-child {
@@ -146,7 +148,7 @@
 }
 
 .dot.other {
-  background-color: var(--muted);
+  background-color: var(--other);
 }
 
 .lang {
@@ -212,9 +214,9 @@
 
 <div class="bars">
 <span class="bar-label m30">30d</span>
-<div class="bar"><span class="segment" style="background-color: #3178c6; width: 62.616%;"></span><span class="segment" style="background-color: #3572A5; width: 13.320%;"></span><span class="segment" style="background-color: #dea584; width: 8.257%;"></span><span class="segment" style="background-color: #f1e05a; width: 4.429%;"></span><span class="segment" style="background-color: #89e051; width: 3.390%;"></span><span class="segment other" style="width: 7.988%;"></span></div>
+<div class="bar"><span class="segment" style="background-color: #3178c6; width: 62.616%;"></span><span class="segment" style="background-color: #2ea88a; width: 13.320%;"></span><span class="segment" style="background-color: #e07a5f; width: 8.257%;"></span><span class="segment" style="background-color: #eab308; width: 4.429%;"></span><span class="segment" style="background-color: #89e051; width: 3.390%;"></span><span class="segment other" style="width: 7.988%;"></span></div>
 <span class="bar-label m12">12m</span>
-<div class="bar"><span class="segment" style="background-color: #3178c6; width: 65.810%;"></span><span class="segment" style="background-color: #3572A5; width: 11.377%;"></span><span class="segment" style="background-color: #dea584; width: 6.761%;"></span><span class="segment" style="background-color: #f1e05a; width: 4.615%;"></span><span class="segment" style="background-color: #89e051; width: 2.777%;"></span><span class="segment other" style="width: 8.659%;"></span></div>
+<div class="bar"><span class="segment" style="background-color: #3178c6; width: 65.810%;"></span><span class="segment" style="background-color: #2ea88a; width: 11.377%;"></span><span class="segment" style="background-color: #e07a5f; width: 6.761%;"></span><span class="segment" style="background-color: #eab308; width: 4.615%;"></span><span class="segment" style="background-color: #89e051; width: 2.777%;"></span><span class="segment other" style="width: 8.659%;"></span></div>
 </div>
 
 <div class="table">
@@ -224,13 +226,13 @@
 <div class="lang-cell"><span class="dot" style="background-color: #3178c6;"></span><span class="lang">TypeScript</span></div>
 <div class="val col-30">62.6%</div>
 <div class="val col-12">65.8%</div>
-<div class="lang-cell"><span class="dot" style="background-color: #3572A5;"></span><span class="lang">Python</span></div>
+<div class="lang-cell"><span class="dot" style="background-color: #2ea88a;"></span><span class="lang">Python</span></div>
 <div class="val col-30">13.3%</div>
 <div class="val col-12">11.4%</div>
-<div class="lang-cell"><span class="dot" style="background-color: #dea584;"></span><span class="lang">Rust</span></div>
+<div class="lang-cell"><span class="dot" style="background-color: #e07a5f;"></span><span class="lang">Rust</span></div>
 <div class="val col-30">8.3%</div>
 <div class="val col-12">6.8%</div>
-<div class="lang-cell"><span class="dot" style="background-color: #f1e05a;"></span><span class="lang">JavaScript</span></div>
+<div class="lang-cell"><span class="dot" style="background-color: #eab308;"></span><span class="lang">JavaScript</span></div>
 <div class="val col-30">4.4%</div>
 <div class="val col-12">4.6%</div>
 <div class="lang-cell"><span class="dot" style="background-color: #89e051;"></span><span class="lang">Shell</span></div>

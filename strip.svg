@@ -1,0 +1,94 @@
+<svg id="gh-dark-mode-only" width="680" height="82" viewBox="0 0 680 82" xmlns="http://www.w3.org/2000/svg">
+<style>
+#gh-dark-mode-only {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+  --hairline: #d8dee4;
+  --title: #1f2328;
+  --text: #1f2328;
+  --muted: #59636e;
+  --accent: #0d9488;
+  --track: #e6ebf1;
+  --other: #cbd5e1;
+}
+
+#gh-dark-mode-only:target {
+  --hairline: #21262d;
+  --title: #e6edf3;
+  --text: #e6edf3;
+  --muted: #8b949e;
+  --accent: #2dd4bf;
+  --track: #21262d;
+  --other: #484f58;
+}
+
+.kicker {
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  fill: var(--muted);
+}
+
+.accent {
+  fill: var(--accent);
+}
+
+.meta {
+  font-size: 12.5px;
+  fill: var(--muted);
+}
+
+.strong {
+  font-weight: 600;
+  fill: var(--title);
+}
+
+.sep {
+  fill: var(--muted);
+  opacity: 0.65;
+}
+
+.legend {
+  font-size: 12.5px;
+  fill: var(--muted);
+}
+
+.lang {
+  font-weight: 500;
+  fill: var(--text);
+}
+
+.pct {
+  fill: var(--muted);
+}
+
+.note {
+  font-size: 11.5px;
+  fill: var(--muted);
+  opacity: 0.85;
+}
+</style>
+<defs>
+<clipPath id="bar-clip">
+<rect x="0" y="38" width="680" height="8" rx="4" />
+</clipPath>
+</defs>
+
+<line x1="0" y1="0.5" x2="680" y2="0.5" stroke="var(--hairline)" stroke-width="1" />
+
+<text x="0" y="25" class="kicker"><tspan class="accent">RECENT ACTIVITY</tspan><tspan class="sep"> · </tspan><tspan>LAST 30 DAYS</tspan></text>
+<text x="680" y="25" text-anchor="end" class="meta"><tspan class="strong">13</tspan> active repos <tspan class="sep">·</tspan> <tspan class="strong">5,985</tspan> commits <tspan class="sep">·</tspan> Dec 15, 2026</text>
+
+<rect x="0" y="38" width="680" height="8" rx="4" fill="var(--track)" />
+<g clip-path="url(#bar-clip)">
+<rect x="0.00" y="38" width="424.29" height="8" fill="#3178c6" />
+<rect x="425.79" y="38" width="89.07" height="8" fill="#2ea88a" />
+<rect x="516.36" y="38" width="54.65" height="8" fill="#e07a5f" />
+<rect x="572.51" y="38" width="28.62" height="8" fill="#eab308" />
+<rect x="602.63" y="38" width="77.37" height="8" fill="var(--other)" />
+
+</g>
+
+<text x="0" y="67" class="legend"><tspan fill="#3178c6">●</tspan><tspan class="lang"> TypeScript</tspan><tspan class="pct"> 63%</tspan><tspan dx="14" fill="#2ea88a">●</tspan><tspan class="lang"> Python</tspan><tspan class="pct"> 13%</tspan><tspan dx="14" fill="#e07a5f">●</tspan><tspan class="lang"> Rust</tspan><tspan class="pct"> 8%</tspan><tspan dx="14" fill="#eab308">●</tspan><tspan class="lang"> JavaScript</tspan><tspan class="pct"> 5%</tspan><tspan dx="14" fill="var(--other)">●</tspan><tspan class="lang"> Other</tspan><tspan class="pct"> 11%</tspan></text>
+<text x="680" y="67" text-anchor="end" class="note">by active repo size</text>
+</svg>
