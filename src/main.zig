@@ -3,6 +3,7 @@ const version = @import("options").version;
 
 const argparse = @import("argparse.zig");
 const glob = @import("glob.zig");
+const render = @import("render.zig");
 const templateFill = @import("template.zig").fill;
 
 const HttpClient = @import("http_client.zig");
@@ -94,145 +95,6 @@ const Args = struct {
         }
     }
 };
-
-/// Aggregate statistics for one time window
-const Window = struct {
-    commits: u64 = 0,
-    additions: u64 = 0,
-    deletions: u64 = 0,
-    repos: u64 = 0,
-    languages: std.array_hash_map.String(u64),
-    languages_total: u64 = 0,
-
-    fn init(allocator: std.mem.Allocator) !Window {
-        return .{ .languages = try .init(allocator, &.{}, &.{}) };
-    }
-
-    fn deinit(self: *Window, allocator: std.mem.Allocator) void {
-        self.languages.deinit(allocator);
-    }
-
-    fn add(
-        self: *Window,
-        allocator: std.mem.Allocator,
-        period: Statistics.Period,
-        repository_languages: anytype,
-        exclude_langs: []const []const u8,
-        language_colors: *std.array_hash_map.String([]const u8),
-    ) !void {
-        // Only repositories with commits in this window count towards it
-        if (period.commits == 0) return;
-        self.commits += period.commits;
-        self.additions += period.additions;
-        self.deletions += period.deletions;
-        self.repos += 1;
-        const langs = repository_languages orelse return;
-        for (langs) |language| {
-            if (glob.matchAny(exclude_langs, language.name)) continue;
-            if (language.color) |color| {
-                try language_colors.put(allocator, language.name, color);
-            }
-            const total = self.languages.get(language.name) orelse 0;
-            try self.languages.put(allocator, language.name, total + language.size);
-            self.languages_total += language.size;
-        }
-    }
-
-    fn sortLanguages(self: *Window) void {
-        self.languages.sort(struct {
-            values: []u64,
-            pub fn lessThan(ctx: @This(), a: usize, b: usize) bool {
-                // Sort in reverse order
-                return ctx.values[a] > ctx.values[b];
-            }
-        }{ .values = self.languages.values() });
-    }
-};
-
-const month_names = [_][]const u8{
-    "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-    "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
-};
-
-/// Formats a Unix timestamp like "Dec 15, 2026"
-fn formatDate(a: std.mem.Allocator, t: i64) ![]const u8 {
-    if (t <= 0) return "unknown date";
-    const es: std.time.epoch.EpochSeconds = .{ .secs = @intCast(t) };
-    const year_day = es.getEpochDay().calculateYearDay();
-    const month_day = year_day.calculateMonthDay();
-    return std.fmt.allocPrint(a, "{s} {d}, {d}", .{
-        month_names[month_day.month.numeric() - 1],
-        month_day.day_index + 1,
-        year_day.year,
-    });
-}
-
-/// Escapes XML special characters for safe interpolation inside SVG/XHTML
-fn xmlEscape(a: std.mem.Allocator, s: []const u8) ![]const u8 {
-    var out: std.ArrayList(u8) = .empty;
-    for (s) |c| {
-        switch (c) {
-            '&' => try out.appendSlice(a, "&amp;"),
-            '<' => try out.appendSlice(a, "&lt;"),
-            '>' => try out.appendSlice(a, "&gt;"),
-            '"' => try out.appendSlice(a, "&quot;"),
-            '\'' => try out.appendSlice(a, "&#39;"),
-            else => try out.append(a, c),
-        }
-    }
-    return out.items;
-}
-
-/// Number of languages named in each legend; the rest are grouped as "Other"
-const legend_size = 6;
-
-/// Renders the stacked bar and the legend for one window's languages
-fn languageBar(
-    a: std.mem.Allocator,
-    window: Window,
-    language_colors: std.array_hash_map.String([]const u8),
-    first_delay: usize,
-) !struct { bar: []const u8, legend: []const u8 } {
-    if (window.languages_total == 0) {
-        return .{
-            .bar = "",
-            .legend = if (window.commits == 0)
-                "<li class=\"empty\">No commits in this period</li>"
-            else
-                "<li class=\"empty\">No language data</li>",
-        };
-    }
-    var bar: std.ArrayList(u8) = .empty;
-    var legend: std.ArrayList(u8) = .empty;
-    const total: f64 = @floatFromInt(window.languages_total);
-    var other: f64 = 0;
-    for (window.languages.keys(), window.languages.values(), 0..) |language, size, i| {
-        const percent = 100 * @as(f64, @floatFromInt(size)) / total;
-        const color = language_colors.get(language) orelse "#8b949e";
-        const escaped_lang = try xmlEscape(a, language);
-        if (i < legend_size) {
-            try bar.print(a,
-                \\<span class="segment" style="background-color: {s}; width: {d:.3}%;"></span>
-            , .{ color, percent });
-            try legend.print(a,
-                \\<li style="animation-delay: {d}ms;"><span class="dot" style="background-color: {s};"></span><span class="lang">{s}</span><span class="percent">{d:.1}%</span></li>
-                \\
-            , .{ first_delay + i * 80, color, escaped_lang, percent });
-        } else {
-            other += percent;
-        }
-    }
-    if (other > 0) {
-        try bar.print(a,
-            \\<span class="segment other" style="width: {d:.3}%;"></span>
-        , .{other});
-        try legend.print(a,
-            \\<li style="animation-delay: {d}ms;"><span class="dot other"></span><span class="lang">Other</span><span class="percent">{d:.1}%</span></li>
-            \\
-        , .{ first_delay + legend_size * 80, other });
-    }
-    return .{ .bar = bar.items, .legend = legend.items };
-}
 
 pub fn main(init: std.process.Init) !void {
     const allocator = init.gpa;
@@ -326,9 +188,9 @@ pub fn main(init: std.process.Init) !void {
     var language_colors: std.array_hash_map.String([]const u8) =
         try .init(allocator, &.{}, &.{});
     defer language_colors.deinit(allocator);
-    var month: Window = try .init(allocator);
+    var month: render.Window = try .init(allocator);
     defer month.deinit(allocator);
-    var year: Window = try .init(allocator);
+    var year: render.Window = try .init(allocator);
     defer year.deinit(allocator);
     var views: u64 = 0;
     for (stats.repositories) |repository| {
@@ -348,7 +210,7 @@ pub fn main(init: std.process.Init) !void {
         var arena = std.heap.ArenaAllocator.init(allocator);
         defer arena.deinit();
         const a = arena.allocator();
-        const updated = try formatDate(a, stats.generated_at);
+        const updated = try render.formatDate(a, stats.generated_at);
 
         try writeFile(
             io,
@@ -360,7 +222,7 @@ pub fn main(init: std.process.Init) !void {
                 else
                     embedded_overview_template,
                 .{
-                    .name = try xmlEscape(a, stats.name),
+                    .name = try render.xmlEscape(a, stats.name),
                     .updated = updated,
                     .views = views,
                     .month_commits = month.commits,
@@ -375,8 +237,7 @@ pub fn main(init: std.process.Init) !void {
             ),
         );
 
-        const month_bar = try languageBar(a, month, language_colors, 200);
-        const year_bar = try languageBar(a, year, language_colors, 600);
+        const langs = try render.languageComparison(a, month, year, language_colors);
         try writeFile(
             io,
             args.languages_output_file orelse "languages.svg",
@@ -388,10 +249,9 @@ pub fn main(init: std.process.Init) !void {
                     embedded_languages_template,
                 .{
                     .updated = updated,
-                    .month_bar = month_bar.bar,
-                    .month_legend = month_bar.legend,
-                    .year_bar = year_bar.bar,
-                    .year_legend = year_bar.legend,
+                    .month_bar = langs.month_bar,
+                    .year_bar = langs.year_bar,
+                    .language_rows = langs.rows,
                 },
             ),
         );
@@ -402,18 +262,9 @@ test {
     std.testing.refAllDecls(@This());
     std.testing.refAllDecls(@import("git.zig"));
     std.testing.refAllDecls(@import("github.zig"));
+    std.testing.refAllDecls(@import("render.zig"));
     std.testing.refAllDecls(@import("repository.zig"));
     std.testing.refAllDecls(Statistics);
-}
-
-test "xmlEscape escapes SVG special characters" {
-    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
-    defer arena.deinit();
-    const escaped = try xmlEscape(arena.allocator(), "C++ & <C#> \"'\"");
-    try std.testing.expectEqualStrings(
-        "C++ &amp; &lt;C#&gt; &quot;&#39;&quot;",
-        escaped,
-    );
 }
 
 fn readFile(

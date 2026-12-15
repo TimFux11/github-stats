@@ -1,23 +1,29 @@
-<svg id="gh-dark-mode-only" width="440" height="230" viewBox="0 0 440 230" xmlns="http://www.w3.org/2000/svg">
+<svg id="gh-dark-mode-only" width="440" height="280" viewBox="0 0 440 280" xmlns="http://www.w3.org/2000/svg">
 <style>
 #gh-dark-mode-only {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
   font-size: 14px;
   --bg: #ffffff;
   --border: #d0d7de;
+  --surface: #f3f5f7;
+  --hairline: #e6ebf1;
   --title: #1f2328;
-  --muted: #656d76;
   --text: #1f2328;
-  --track: #eaeef2;
+  --text-quiet: #4b5563;
+  --muted: #59636e;
+  --track: #e6ebf1;
   --accent: #0969da;
 }
 
 #gh-dark-mode-only:target {
   --bg: #0d1117;
   --border: #30363d;
+  --surface: #161b22;
+  --hairline: #21262d;
   --title: #e6edf3;
-  --muted: #8d96a0;
   --text: #e6edf3;
+  --text-quiet: #9da7b3;
+  --muted: #9da7b3;
   --track: #21262d;
   --accent: #4493f8;
 }
@@ -32,7 +38,7 @@
   box-sizing: border-box;
   width: 100%;
   height: 100%;
-  padding: 18px 20px 14px 20px;
+  padding: 18px 20px 18px 20px;
   color: var(--text);
 }
 
@@ -44,43 +50,47 @@
 }
 
 .title {
-  font-size: 16px;
+  font-size: 17.5px;
   font-weight: 600;
+  letter-spacing: -0.015em;
   color: var(--title);
 }
 
 .subtitle {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
 }
 
-.section {
-  margin-bottom: 12px;
+.bars {
+  display: grid;
+  grid-template-columns: 32px 1fr;
+  row-gap: 5px;
+  column-gap: 8px;
+  align-items: center;
+  margin-bottom: 9px;
 }
 
-.section-title {
+.bar-label {
   font-size: 11px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--accent);
-  margin-bottom: 6px;
+  font-variant-numeric: tabular-nums;
 }
+
+.bar-label.m30 { color: var(--accent); }
+.bar-label.m12 { color: var(--muted); }
 
 .bar {
   display: flex;
-  height: 10px;
+  height: 9px;
   overflow: hidden;
-  border-radius: 5px;
+  border-radius: 4.5px;
   background-color: var(--track);
-  margin-bottom: 8px;
 }
 
 .segment {
   height: 100%;
-  border-right: 2px solid var(--bg);
-  transform-origin: left;
-  animation: grow 0.9s ease-out backwards;
+  border-right: 1px solid var(--bg);
+  box-sizing: border-box;
 }
 
 .segment.other {
@@ -91,33 +101,48 @@
   border-right: none;
 }
 
-ul {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-wrap: wrap;
-  column-gap: 14px;
-  row-gap: 3px;
+.table {
+  display: grid;
+  grid-template-columns: 1.42fr 1fr 1fr;
+  gap: 0;
 }
 
-li {
-  display: inline-flex;
-  align-items: center;
-  font-size: 12px;
-  animation: fadeIn 0.5s ease-out backwards;
+.col-head {
+  font-size: 10.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  text-align: right;
+  white-space: nowrap;
 }
 
-li.empty {
+.col-head.col-30 {
+  color: var(--accent);
+  background: var(--surface);
+  border-radius: 7px 7px 0 0;
+  padding: 5px 12px 4px 12px;
+}
+
+.col-head.col-12 {
   color: var(--muted);
-  animation: none;
+  padding: 5px 4px 4px 12px;
+}
+
+.lang-cell {
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+  color: var(--text);
+  padding: 3px 8px 3px 0;
+  border-top: 1px solid var(--hairline);
 }
 
 .dot {
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  margin-right: 6px;
+  margin-right: 8px;
+  flex-shrink: 0;
 }
 
 .dot.other {
@@ -125,43 +150,78 @@ li.empty {
 }
 
 .lang {
-  font-weight: 600;
-  margin-right: 4px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.percent {
+.lang.other {
   color: var(--muted);
 }
 
-@keyframes grow {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
+.val {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+  border-top: 1px solid var(--hairline);
+  white-space: nowrap;
 }
 
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(3px); }
-  to { opacity: 1; transform: translateY(0); }
+.val.col-30 {
+  font-weight: 600;
+  color: var(--text);
+  background: var(--surface);
+  padding: 3px 12px;
+}
+
+.val.col-30.last {
+  border-radius: 0 0 7px 7px;
+}
+
+.val.col-12 {
+  font-weight: 400;
+  color: var(--text-quiet);
+  padding: 3px 4px 3px 12px;
+}
+
+.val.muted {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.empty {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: 13px;
+  padding: 16px 0;
+  text-align: center;
+  border-top: 1px solid var(--hairline);
 }
 </style>
-<rect x="0.5" y="0.5" width="439" height="229" rx="10" id="background" />
-<foreignObject x="0" y="0" width="440" height="230">
+<rect x="0.5" y="0.5" width="439" height="279" rx="10" id="background" />
+<foreignObject x="0" y="0" width="440" height="280">
 <div xmlns="http://www.w3.org/1999/xhtml" class="card">
 
 <div class="header">
 <span class="title">Most used languages</span>
-<span class="subtitle">by code size · own repos · {{ updated }}</span>
+<span class="subtitle">by code size · {{ updated }}</span>
 </div>
 
-<div class="section">
-<div class="section-title">Last 30 days</div>
+<div class="bars">
+<span class="bar-label m30">30d</span>
 <div class="bar">{{ month_bar }}</div>
-<ul>{{ month_legend }}</ul>
+<span class="bar-label m12">12m</span>
+<div class="bar">{{ year_bar }}</div>
 </div>
 
-<div class="section">
-<div class="section-title">Last 12 months</div>
-<div class="bar">{{ year_bar }}</div>
-<ul>{{ year_legend }}</ul>
+<div class="table">
+<div></div>
+<div class="col-head col-30">Last 30 days</div>
+<div class="col-head col-12">Last 12 months</div>
+{{ language_rows }}
 </div>
 
 </div>
