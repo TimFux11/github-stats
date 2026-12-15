@@ -44,15 +44,16 @@ jobs:
         ACCESS_TOKEN: ${{ secrets.ACCESS_TOKEN }}
         EXCLUDE_REPOS: ${{ secrets.EXCLUDE_REPOS }}
         EXCLUDE_LANGS: ${{ secrets.EXCLUDE_LANGS }}
+        REPO_AUTHOR_ALIASES: ${{ secrets.REPO_AUTHOR_ALIASES }}
         EXCLUDE_PRIVATE: "false"
-        SILENT: "true"
+        SILENT: "false"
         # TODO: Remove this when they get their API working again
         # https://github.com/orgs/community/discussions/192970
         MAX_RETRIES: 5
 
     - name: Commit to the repo
       run: |
-        git add .
+        git add overview.svg languages.svg
         # Force the build to succeed, even if no files were changed
         git commit -m 'Update generated files' || true
         git push --set-upstream origin generated

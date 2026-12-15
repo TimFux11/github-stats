@@ -1,4 +1,3 @@
-const builtin = @import("builtin");
 const std = @import("std");
 const version = @import("options").version;
 
@@ -16,10 +15,7 @@ pub const std_options: std.Options = .{
     .log_level = .debug,
 };
 
-var log_level: std.log.Level = switch (builtin.mode) {
-    .Debug => .debug,
-    else => .warn,
-};
+var log_level: std.log.Level = .warn;
 
 fn logFn(
     comptime message_level: std.log.Level,
@@ -45,6 +41,7 @@ const Args = struct {
     exclude_repos: ?[]const u8 = null,
     exclude_langs: ?[]const u8 = null,
     exclude_private: bool = false,
+    repo_author_aliases: ?[]const u8 = null,
     overview_output_file: ?[]const u8 = null,
     languages_output_file: ?[]const u8 = null,
     overview_template: ?[]const u8 = null,
@@ -170,6 +167,22 @@ fn formatDate(a: std.mem.Allocator, t: i64) ![]const u8 {
     });
 }
 
+/// Escapes XML special characters for safe interpolation inside SVG/XHTML
+fn xmlEscape(a: std.mem.Allocator, s: []const u8) ![]const u8 {
+    var out: std.ArrayList(u8) = .empty;
+    for (s) |c| {
+        switch (c) {
+            '&' => try out.appendSlice(a, "&amp;"),
+            '<' => try out.appendSlice(a, "&lt;"),
+            '>' => try out.appendSlice(a, "&gt;"),
+            '"' => try out.appendSlice(a, "&quot;"),
+            '\'' => try out.appendSlice(a, "&#39;"),
+            else => try out.append(a, c),
+        }
+    }
+    return out.items;
+}
+
 /// Number of languages named in each legend; the rest are grouped as "Other"
 const legend_size = 6;
 
@@ -183,7 +196,10 @@ fn languageBar(
     if (window.languages_total == 0) {
         return .{
             .bar = "",
-            .legend = "<li class=\"empty\">No commits in this period</li>",
+            .legend = if (window.commits == 0)
+                "<li class=\"empty\">No commits in this period</li>"
+            else
+                "<li class=\"empty\">No language data</li>",
         };
     }
     var bar: std.ArrayList(u8) = .empty;
@@ -193,6 +209,7 @@ fn languageBar(
     for (window.languages.keys(), window.languages.values(), 0..) |language, size, i| {
         const percent = 100 * @as(f64, @floatFromInt(size)) / total;
         const color = language_colors.get(language) orelse "#8b949e";
+        const escaped_lang = try xmlEscape(a, language);
         if (i < legend_size) {
             try bar.print(a,
                 \\<span class="segment" style="background-color: {s}; width: {d:.3}%;"></span>
@@ -200,7 +217,7 @@ fn languageBar(
             try legend.print(a,
                 \\<li style="animation-delay: {d}ms;"><span class="dot" style="background-color: {s};"></span><span class="lang">{s}</span><span class="percent">{d:.1}%</span></li>
                 \\
-            , .{ first_delay + i * 80, color, language, percent });
+            , .{ first_delay + i * 80, color, escaped_lang, percent });
         } else {
             other += percent;
         }
@@ -266,6 +283,13 @@ pub fn main(init: std.process.Init) !void {
             null;
     defer if (exclude_langs) |exclude| allocator.free(exclude);
 
+    const repo_author_aliases =
+        if (args.repo_author_aliases) |raw|
+            try Statistics.parseRepoAuthorAliases(allocator, raw)
+        else
+            null;
+    defer if (repo_author_aliases) |aliases| allocator.free(aliases);
+
     var stats: Statistics = if (args.json_input_file) |path| stats: {
         const data = try readFile(allocator, io, path);
         defer allocator.free(data);
@@ -279,6 +303,8 @@ pub fn main(init: std.process.Init) !void {
             allocator,
             io,
             args.max_retries,
+            exclude_repos orelse &.{},
+            repo_author_aliases orelse &.{},
         );
     } else unreachable;
     defer stats.deinit(allocator);
@@ -334,7 +360,7 @@ pub fn main(init: std.process.Init) !void {
                 else
                     embedded_overview_template,
                 .{
-                    .name = stats.name,
+                    .name = try xmlEscape(a, stats.name),
                     .updated = updated,
                     .views = views,
                     .month_commits = month.commits,
@@ -374,6 +400,20 @@ pub fn main(init: std.process.Init) !void {
 
 test {
     std.testing.refAllDecls(@This());
+    std.testing.refAllDecls(@import("git.zig"));
+    std.testing.refAllDecls(@import("github.zig"));
+    std.testing.refAllDecls(@import("repository.zig"));
+    std.testing.refAllDecls(Statistics);
+}
+
+test "xmlEscape escapes SVG special characters" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const escaped = try xmlEscape(arena.allocator(), "C++ & <C#> \"'\"");
+    try std.testing.expectEqualStrings(
+        "C++ &amp; &lt;C#&gt; &quot;&#39;&quot;",
+        escaped,
+    );
 }
 
 fn readFile(

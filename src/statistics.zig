@@ -15,22 +15,51 @@ const Statistics = @This();
 
 pub const Period = repository_zig.Period;
 const Repository = repository_zig.Repository;
-const month_seconds = repository_zig.month_seconds;
-const year_seconds = repository_zig.year_seconds;
+
+pub const RepoAuthorAlias = struct {
+    repo: []const u8,
+    email: []const u8,
+};
+
+/// Parses comma/whitespace-separated `owner/repo=email` pairs.
+pub fn parseRepoAuthorAliases(
+    allocator: std.mem.Allocator,
+    raw: []const u8,
+) ![]RepoAuthorAlias {
+    var list: std.ArrayList(RepoAuthorAlias) = .empty;
+    errdefer list.deinit(allocator);
+    var it = std.mem.tokenizeAny(u8, raw, " ,\t\r\n|\"'\x00");
+    while (it.next()) |entry| {
+        const eq = std.mem.indexOfScalar(u8, entry, '=') orelse continue;
+        const repo = std.mem.trim(u8, entry[0..eq], " ");
+        const email = std.mem.trim(u8, entry[eq + 1 ..], " ");
+        if (repo.len == 0 or email.len == 0) continue;
+        try list.append(allocator, .{ .repo = repo, .email = email });
+    }
+    return try list.toOwnedSlice(allocator);
+}
 
 pub fn init(
     client: *HttpClient,
     allocator: std.mem.Allocator,
     io: std.Io,
     max_retries: ?usize,
+    exclude_repos: []const []const u8,
+    repo_author_aliases: []const RepoAuthorAlias,
 ) !Statistics {
     var arena = std.heap.ArenaAllocator.init(allocator);
     defer arena.deinit();
 
     const now = std.Io.Clock.real.now(io).toSeconds();
-    var self: Statistics = try getRepos(allocator, &arena, client, now);
+    var self: Statistics = try getRepos(
+        allocator,
+        &arena,
+        client,
+        now,
+        exclude_repos,
+    );
     errdefer self.deinit(allocator);
-    try self.getLinesChanged(&arena, io, client, max_retries);
+    try self.getLinesChanged(&arena, io, client, max_retries, repo_author_aliases);
     return self;
 }
 
@@ -66,6 +95,7 @@ fn getRepos(
     arena: *std.heap.ArenaAllocator,
     client: *HttpClient,
     now: i64,
+    exclude_repos: []const []const u8,
 ) !Statistics {
     var result: Statistics = .{
         .user = undefined,
@@ -118,21 +148,26 @@ fn getRepos(
         .arena = arena,
         .client = client,
         .user = info.user,
+        .exclude_repos = exclude_repos,
         .seen = &seen,
         .repositories = &repositories,
     };
-    // The last month is its own request. The rest of the year is split into
-    // smaller chunks so that no request hits the 100 repository limit.
-    const month_start = now - month_seconds;
-    try github.getReposInRange(context, month_start, now, true);
-    const chunks = 5;
-    const year_start = now - year_seconds;
-    const chunk_seconds = @divTrunc(month_start - year_start, chunks);
-    for (0..chunks) |i| {
-        const from = year_start + chunk_seconds * @as(i64, @intCast(i));
-        const to = if (i == chunks - 1) month_start else from + chunk_seconds;
-        try github.getReposInRange(context, from, to, false);
-    }
+    // Query the 12-month and 30-day UTC calendar windows independently.
+    // If either hits GitHub's 100-repo cap, getReposInRange splits on
+    // disjoint UTC calendar days so no boundary day is ever double-counted.
+    const today_end = repository_zig.todayEnd(now);
+    try github.getReposInRange(
+        context,
+        repository_zig.yearStart(now),
+        today_end,
+        .year,
+    );
+    try github.getReposInRange(
+        context,
+        repository_zig.monthStart(now),
+        today_end,
+        .month,
+    );
 
     result.repositories = try repositories.toOwnedSlice(allocator);
     std.sort.pdq(Repository, result.repositories, {}, struct {
@@ -150,8 +185,10 @@ fn getLinesChanged(
     io: std.Io,
     client: *HttpClient,
     max_retries: ?usize,
+    repo_author_aliases: []const RepoAuthorAlias,
 ) !void {
     const allocator = arena.allocator();
+    const git_since = repository_zig.yearStart(self.generated_at) - repository_zig.day;
     const T = struct {
         repo: *Repository,
         delay: i64,
@@ -165,9 +202,48 @@ fn getLinesChanged(
     }.compareFn) = .empty;
     defer q.deinit(allocator);
     for (self.repositories) |*repo| {
+        var extra_emails: std.ArrayList([]const u8) = .empty;
+        for (repo_author_aliases) |alias| {
+            if (std.ascii.eqlIgnoreCase(alias.repo, repo.name)) {
+                try extra_emails.append(allocator, alias.email);
+            }
+        }
+        if (extra_emails.items.len > 0) {
+            var all_emails: std.ArrayList([]const u8) = .empty;
+            try all_emails.appendSlice(allocator, self.emails);
+            try all_emails.appendSlice(allocator, extra_emails.items);
+            std.log.info(
+                "Cloning {s} to count commits and lines with author aliases...",
+                .{repo.name},
+            );
+            const commits = try git.getLinesChanged(
+                allocator,
+                io,
+                self.user,
+                client.token,
+                repo.name,
+                all_emails.items,
+                git_since,
+            );
+            repo.month = .{};
+            repo.year = .{};
+            for (commits) |commit| {
+                repo.addCommitAt(
+                    self.generated_at,
+                    commit.timestamp,
+                    commit.additions,
+                    commit.deletions,
+                );
+            }
+            std.log.info(
+                "Got {d} commits (+{d}/-{d} lines) in last year for {s}",
+                .{ repo.year.commits, repo.year.additions, repo.year.deletions, repo.name },
+            );
+            continue;
+        }
         try q.push(allocator, .{
             .repo = repo,
-            .delay = 0,
+            .delay = 2,
             .timestamp = std.Io.Clock.real.now(io).toSeconds(),
             .retries = 0,
         });
@@ -191,36 +267,32 @@ fn getLinesChanged(
             self.generated_at,
         )) {
             .ok => {},
-            // If we're hitting rate limits on this API, just clone the repo
-            // locally to compute lines changed
-            // https://docs.github.com/en/rest/using-the-rest-api/troubleshooting-the-rest-api?apiVersion=2026-03-10#rate-limit-errors
-            .accepted, .forbidden, .too_many_requests => {
+            .retry => {
+                item.retries += 1;
+                item.delay = @min(@as(i64, 8), 2 + @as(i64, @intCast(item.retries)));
                 item.timestamp =
                     std.Io.Clock.real.now(io).toSeconds() + item.delay;
-                // Note: this actually works way better with a very short delay,
-                // hence no exponential backoff
-                const random: std.Random.IoSource = .{ .io = io };
-                item.delay = random.interface().intRangeAtMost(i64, 0, 4);
-                item.retries += 1;
                 if (max_retries) |max| {
                     if (item.retries <= max) {
                         try q.push(allocator, item);
                     } else {
-                        std.log.info(
-                            "Cloning {s} to get lines changed...",
-                            .{item.repo.name},
+                        std.log.warn(
+                            "Falling back to git clone for {s} after {d} retries.",
+                            .{ item.repo.logName(), max },
                         );
-                        const commits = git.getLinesChanged(
-                            arena.allocator(),
+                        const commits = try git.getLinesChanged(
+                            allocator,
                             io,
                             self.user,
                             client.token,
                             item.repo.name,
                             self.emails,
-                        ) catch |e| switch (e) {
-                            error.GitNotInstalled => &.{},
-                            else => return e,
-                        };
+                            git_since,
+                        );
+                        item.repo.month.additions = 0;
+                        item.repo.month.deletions = 0;
+                        item.repo.year.additions = 0;
+                        item.repo.year.deletions = 0;
                         for (commits) |commit| {
                             item.repo.addAt(
                                 self.generated_at,
@@ -240,19 +312,22 @@ fn getLinesChanged(
                     try q.push(allocator, item);
                 }
             },
-            else => |status| {
-                std.log.info(
-                    "Failed to get contribution data for {s} ({?s})",
-                    .{ item.repo.name, status.phrase() },
-                );
-                std.log.err(
-                    "Request failed with response {?s}",
-                    .{status.phrase()},
-                );
-                return error.RequestFailed;
-            },
+            .failed => return error.RequestFailed,
         }
     }
+}
+
+test "parseRepoAuthorAliases parses repo=email entries" {
+    const aliases = try parseRepoAuthorAliases(
+        std.testing.allocator,
+        "TimFux11/claude-plugins=t@x, TimFux11/other=me@example.com badentry",
+    );
+    defer std.testing.allocator.free(aliases);
+    try std.testing.expectEqual(@as(usize, 2), aliases.len);
+    try std.testing.expectEqualStrings("TimFux11/claude-plugins", aliases[0].repo);
+    try std.testing.expectEqualStrings("t@x", aliases[0].email);
+    try std.testing.expectEqualStrings("TimFux11/other", aliases[1].repo);
+    try std.testing.expectEqualStrings("me@example.com", aliases[1].email);
 }
 
 // May not correctly free memory if there are errors during copying

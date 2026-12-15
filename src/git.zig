@@ -37,8 +37,9 @@ pub const Commit = struct {
     deletions: u64 = 0,
 };
 
-/// Returns the lines changed in each commit by the user. The result is
-/// allocated with `gpa`, which should be an arena.
+/// Returns the commits and lines changed by exact author email match since
+/// `since` (Unix timestamp). The result is allocated with `gpa`, which should
+/// be an arena.
 pub fn getLinesChanged(
     gpa: std.mem.Allocator,
     io: std.Io,
@@ -46,6 +47,7 @@ pub fn getLinesChanged(
     token: []const u8,
     repo: []const u8,
     emails: []const []const u8,
+    since: i64,
 ) ![]Commit {
     if (!isInstalled(gpa, io)) return error.GitNotInstalled;
     var arena = std.heap.ArenaAllocator.init(gpa);
@@ -76,44 +78,59 @@ pub fn getLinesChanged(
     }
     defer std.Io.Dir.cwd().deleteTree(io, repo_path) catch {};
 
-    const email_args = try allocator.alloc([]const u8, emails.len * 2);
-    for (emails, 0..) |email, i| {
-        email_args[i * 2] = "--author";
-        email_args[i * 2 + 1] = email;
-    }
-    const log_args = try std.mem.concat(allocator, []const u8, &.{
-        &.{
+    const since_arg = try std.fmt.allocPrint(allocator, "--since=@{d}", .{since});
+    const log = try std.process.run(allocator, io, .{
+        .argv = &.{
             "git",
             "-C",
             repo_path,
             "log",
+            since_arg,
             "--numstat",
-            "--pretty=tformat:@%ct",
+            "--pretty=tformat:@%at%x09%ae",
         },
-        email_args,
     });
-    const log = try std.process.run(allocator, io, .{ .argv = log_args });
     switch (log.term) {
         .exited => |v| if (v != 0) return error.LogFailed,
         else => return error.LogFailed,
     }
 
-    // Output is a "@<commit timestamp>" line for each commit, followed by
-    // "<additions>\t<deletions>\t<path>" lines for each file it changed
+    return try parseGitLog(gpa, log.stdout, emails);
+}
+
+fn emailMatches(emails: []const []const u8, candidate: []const u8) bool {
+    for (emails) |email| {
+        if (std.ascii.eqlIgnoreCase(email, candidate)) return true;
+    }
+    return false;
+}
+
+/// Parses `git log --numstat --pretty=tformat:@%at%x09%ae` output, keeping only
+/// commits whose author email exactly matches (case-insensitively) one of
+/// `emails`.
+pub fn parseGitLog(
+    gpa: std.mem.Allocator,
+    stdout: []const u8,
+    emails: []const []const u8,
+) ![]Commit {
     var commits: std.ArrayList(Commit) = .empty;
-    var lines = std.mem.tokenizeScalar(u8, log.stdout, '\n');
-    while (lines.next()) |line| {
+    var include_current = false;
+    var lines = std.mem.tokenizeScalar(u8, stdout, '\n');
+    while (lines.next()) |raw_line| {
+        const line = std.mem.trimEnd(u8, raw_line, "\r");
         if (line.len == 0) continue;
         if (line[0] == '@') {
-            const timestamp = std.fmt.parseInt(
-                i64,
-                std.mem.trim(u8, line[1..], " \r"),
-                10,
-            ) catch continue;
+            include_current = false;
+            const tab = std.mem.indexOfScalar(u8, line[1..], '\t') orelse continue;
+            const ts_str = std.mem.trim(u8, line[1 .. 1 + tab], " ");
+            const email = std.mem.trim(u8, line[2 + tab ..], " ");
+            if (!emailMatches(emails, email)) continue;
+            const timestamp = std.fmt.parseInt(i64, ts_str, 10) catch continue;
             try commits.append(gpa, .{ .timestamp = timestamp });
+            include_current = true;
             continue;
         }
-        if (commits.items.len == 0) continue;
+        if (!include_current or commits.items.len == 0) continue;
         const commit = &commits.items[commits.items.len - 1];
         var parts = std.mem.tokenizeAny(u8, line, " \t");
         // Binary files show "-" instead of a number
@@ -123,4 +140,33 @@ pub fn getLinesChanged(
             std.fmt.parseUnsigned(u64, parts.next() orelse "0", 10) catch 0;
     }
     return try commits.toOwnedSlice(gpa);
+}
+
+test "parseGitLog matches exact author emails and ignores substring matches" {
+    const sample =
+        "@1797300000\tt@x\n" ++
+        "10\t2\tsrc/a.zig\n" ++
+        "-\t-\tassets/img.png\n" ++
+        "@1797300100\tcat@xyz.com\n" ++
+        "999\t888\tsrc/other.zig\n" ++
+        "@1797300200\tTIM@Example.com\n" ++
+        "@1797300300\ttim@example.com\n" ++
+        "5\t1\tsrc/b.zig\n";
+    const commits = try parseGitLog(
+        std.testing.allocator,
+        sample,
+        &.{ "t@x", "tim@example.com" },
+    );
+    defer std.testing.allocator.free(commits);
+    try std.testing.expectEqual(@as(usize, 3), commits.len);
+    try std.testing.expectEqual(@as(i64, 1797300000), commits[0].timestamp);
+    try std.testing.expectEqual(@as(u64, 10), commits[0].additions);
+    try std.testing.expectEqual(@as(u64, 2), commits[0].deletions);
+    // Merge commit with no numstat lines still counts with 0/0 lines
+    try std.testing.expectEqual(@as(i64, 1797300200), commits[1].timestamp);
+    try std.testing.expectEqual(@as(u64, 0), commits[1].additions);
+    try std.testing.expectEqual(@as(u64, 0), commits[1].deletions);
+    try std.testing.expectEqual(@as(i64, 1797300300), commits[2].timestamp);
+    try std.testing.expectEqual(@as(u64, 5), commits[2].additions);
+    try std.testing.expectEqual(@as(u64, 1), commits[2].deletions);
 }
