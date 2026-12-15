@@ -1,4 +1,4 @@
-<svg id="gh-dark-mode-only" width="440" height="280" viewBox="0 0 440 280" xmlns="http://www.w3.org/2000/svg">
+<svg id="gh-dark-mode-only" width="440" height="276" viewBox="0 0 440 276" xmlns="http://www.w3.org/2000/svg">
 <style>
 #gh-dark-mode-only {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
@@ -13,7 +13,7 @@
   --muted: #59636e;
   --track: #e6ebf1;
   --other: #cbd5e1;
-  --accent: #0969da;
+  --accent: #0d9488;
 }
 
 #gh-dark-mode-only:target {
@@ -27,7 +27,7 @@
   --muted: #9da7b3;
   --track: #21262d;
   --other: #484f58;
-  --accent: #4493f8;
+  --accent: #2dd4bf;
 }
 
 #background {
@@ -48,7 +48,7 @@
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
 
 .title {
@@ -66,10 +66,10 @@
 .bars {
   display: grid;
   grid-template-columns: 32px 1fr;
-  row-gap: 5px;
+  row-gap: 6px;
   column-gap: 8px;
   align-items: center;
-  margin-bottom: 9px;
+  margin-bottom: 12px;
 }
 
 .bar-label {
@@ -133,9 +133,9 @@
 .lang-cell {
   display: flex;
   align-items: center;
-  font-size: 13px;
+  font-size: 13.5px;
   color: var(--text);
-  padding: 3px 8px 3px 0;
+  padding: 5.5px 8px 5.5px 0;
   border-top: 1px solid var(--hairline);
 }
 
@@ -176,7 +176,7 @@
   font-weight: 600;
   color: var(--text);
   background: var(--surface);
-  padding: 3px 12px;
+  padding: 5.5px 12px;
 }
 
 .val.col-30.last {
@@ -186,7 +186,7 @@
 .val.col-12 {
   font-weight: 400;
   color: var(--text-quiet);
-  padding: 3px 4px 3px 12px;
+  padding: 5.5px 4px 5.5px 12px;
 }
 
 .val.muted {
@@ -203,20 +203,20 @@
   border-top: 1px solid var(--hairline);
 }
 </style>
-<rect x="0.5" y="0.5" width="439" height="279" rx="10" id="background" />
-<foreignObject x="0" y="0" width="440" height="280">
+<rect x="0.5" y="0.5" width="439" height="275" rx="10" id="background" />
+<foreignObject x="0" y="0" width="440" height="276">
 <div xmlns="http://www.w3.org/1999/xhtml" class="card">
 
 <div class="header">
 <span class="title">Most used languages</span>
-<span class="subtitle">by code size · Dec 15, 2026</span>
+<span class="subtitle">by active repo size</span>
 </div>
 
 <div class="bars">
 <span class="bar-label m30">30d</span>
-<div class="bar"><span class="segment" style="background-color: #3178c6; width: 62.616%;"></span><span class="segment" style="background-color: #2ea88a; width: 13.320%;"></span><span class="segment" style="background-color: #e07a5f; width: 8.257%;"></span><span class="segment" style="background-color: #eab308; width: 4.429%;"></span><span class="segment" style="background-color: #89e051; width: 3.390%;"></span><span class="segment other" style="width: 7.988%;"></span></div>
+<div class="bar"><span class="segment" style="background-color: #3178c6; width: 62.616%;"></span><span class="segment" style="background-color: #2ea88a; width: 13.320%;"></span><span class="segment" style="background-color: #e07a5f; width: 8.257%;"></span><span class="segment" style="background-color: #eab308; width: 4.429%;"></span><span class="segment other" style="width: 11.378%;"></span></div>
 <span class="bar-label m12">12m</span>
-<div class="bar"><span class="segment" style="background-color: #3178c6; width: 65.810%;"></span><span class="segment" style="background-color: #2ea88a; width: 11.377%;"></span><span class="segment" style="background-color: #e07a5f; width: 6.761%;"></span><span class="segment" style="background-color: #eab308; width: 4.615%;"></span><span class="segment" style="background-color: #89e051; width: 2.777%;"></span><span class="segment other" style="width: 8.659%;"></span></div>
+<div class="bar"><span class="segment" style="background-color: #3178c6; width: 65.810%;"></span><span class="segment" style="background-color: #2ea88a; width: 11.377%;"></span><span class="segment" style="background-color: #e07a5f; width: 6.761%;"></span><span class="segment" style="background-color: #eab308; width: 4.615%;"></span><span class="segment other" style="width: 11.437%;"></span></div>
 </div>
 
 <div class="table">
@@ -235,12 +235,9 @@
 <div class="lang-cell"><span class="dot" style="background-color: #eab308;"></span><span class="lang">JavaScript</span></div>
 <div class="val col-30">4.4%</div>
 <div class="val col-12">4.6%</div>
-<div class="lang-cell"><span class="dot" style="background-color: #89e051;"></span><span class="lang">Shell</span></div>
-<div class="val col-30">3.4%</div>
-<div class="val col-12">2.8%</div>
 <div class="lang-cell"><span class="dot other"></span><span class="lang other">Other</span></div>
-<div class="val col-30 last muted">8.0%</div>
-<div class="val col-12 muted">8.7%</div>
+<div class="val col-30 last muted">11.4%</div>
+<div class="val col-12 muted">11.4%</div>
 
 </div>
 
