@@ -98,71 +98,123 @@ const Args = struct {
     }
 };
 
-fn overview(
-    arena: *std.heap.ArenaAllocator,
-    stats: anytype,
-    template: []const u8,
-) ![]const u8 {
-    const a = arena.allocator();
-    return templateFill(a, template, stats);
+/// Aggregate statistics for one time window
+const Window = struct {
+    commits: u64 = 0,
+    additions: u64 = 0,
+    deletions: u64 = 0,
+    repos: u64 = 0,
+    languages: std.array_hash_map.String(u64),
+    languages_total: u64 = 0,
+
+    fn init(allocator: std.mem.Allocator) !Window {
+        return .{ .languages = try .init(allocator, &.{}, &.{}) };
+    }
+
+    fn deinit(self: *Window, allocator: std.mem.Allocator) void {
+        self.languages.deinit(allocator);
+    }
+
+    fn add(
+        self: *Window,
+        allocator: std.mem.Allocator,
+        period: Statistics.Period,
+        repository_languages: anytype,
+        exclude_langs: []const []const u8,
+        language_colors: *std.array_hash_map.String([]const u8),
+    ) !void {
+        // Only repositories with commits in this window count towards it
+        if (period.commits == 0) return;
+        self.commits += period.commits;
+        self.additions += period.additions;
+        self.deletions += period.deletions;
+        self.repos += 1;
+        const langs = repository_languages orelse return;
+        for (langs) |language| {
+            if (glob.matchAny(exclude_langs, language.name)) continue;
+            if (language.color) |color| {
+                try language_colors.put(allocator, language.name, color);
+            }
+            const total = self.languages.get(language.name) orelse 0;
+            try self.languages.put(allocator, language.name, total + language.size);
+            self.languages_total += language.size;
+        }
+    }
+
+    fn sortLanguages(self: *Window) void {
+        self.languages.sort(struct {
+            values: []u64,
+            pub fn lessThan(ctx: @This(), a: usize, b: usize) bool {
+                // Sort in reverse order
+                return ctx.values[a] > ctx.values[b];
+            }
+        }{ .values = self.languages.values() });
+    }
+};
+
+const month_names = [_][]const u8{
+    "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+    "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+};
+
+/// Formats a Unix timestamp like "Dec 15, 2026"
+fn formatDate(a: std.mem.Allocator, t: i64) ![]const u8 {
+    if (t <= 0) return "unknown date";
+    const es: std.time.epoch.EpochSeconds = .{ .secs = @intCast(t) };
+    const year_day = es.getEpochDay().calculateYearDay();
+    const month_day = year_day.calculateMonthDay();
+    return std.fmt.allocPrint(a, "{s} {d}, {d}", .{
+        month_names[month_day.month.numeric() - 1],
+        month_day.day_index + 1,
+        year_day.year,
+    });
 }
 
-fn languages(
-    arena: *std.heap.ArenaAllocator,
-    stats: anytype,
-    template: []const u8,
-) ![]const u8 {
-    const a = arena.allocator();
-    const progress = try a.alloc([]const u8, stats.languages.count());
-    const lang_list = try a.alloc([]const u8, stats.languages.count());
-    for (
-        stats.languages.keys(),
-        stats.languages.values(),
-        progress,
-        lang_list,
-        0..,
-    ) |language, count, *progress_s, *lang_s, i| {
-        const color = stats.language_colors.get(language);
-        const percent =
-            100 * if (stats.languages_total == 0)
-                0.0
-            else
-                @as(f64, @floatFromInt(count)) /
-                    @as(f64, @floatFromInt(stats.languages_total));
-        progress_s.* = try std.fmt.allocPrint(a,
-            \\<span style="
-            \\  background-color: {s}; 
-            \\  width: {d:.3}%;
-            \\" class="progress-item"></span>
-        , .{ color orelse "#000", percent });
-        lang_s.* = try std.fmt.allocPrint(a,
-            \\<li style="animation-delay: {d}ms;">
-            \\  <svg 
-            \\      xmlns="http://www.w3.org/2000/svg" 
-            \\      class="octicon"
-            \\      style="fill: {s};" 
-            \\      viewBox="0 0 16 16" 
-            \\      version="1.1" 
-            \\      width="16" 
-            \\      height="16"
-            \\  ><path 
-            \\      fill-rule="evenodd" 
-            \\      d="M8 4a4 4 0 100 8 4 4 0 000-8z"
-            \\  ></path></svg>
-            \\  <span class="lang">{s}</span>
-            \\  <span class="percent">{d:.2}%</span>
-            \\</li>
-            \\
-        , .{ (i + 1) * 150, color orelse "#000", language, percent });
+/// Number of languages named in each legend; the rest are grouped as "Other"
+const legend_size = 6;
+
+/// Renders the stacked bar and the legend for one window's languages
+fn languageBar(
+    a: std.mem.Allocator,
+    window: Window,
+    language_colors: std.array_hash_map.String([]const u8),
+    first_delay: usize,
+) !struct { bar: []const u8, legend: []const u8 } {
+    if (window.languages_total == 0) {
+        return .{
+            .bar = "",
+            .legend = "<li class=\"empty\">No commits in this period</li>",
+        };
     }
-    return templateFill(
-        a,
-        template,
-        struct { lang_list: []const u8, progress: []const u8 }{
-            .lang_list = try std.mem.concat(a, u8, lang_list),
-            .progress = try std.mem.concat(a, u8, progress),
-        },
-    );
+    var bar: std.ArrayList(u8) = .empty;
+    var legend: std.ArrayList(u8) = .empty;
+    const total: f64 = @floatFromInt(window.languages_total);
+    var other: f64 = 0;
+    for (window.languages.keys(), window.languages.values(), 0..) |language, size, i| {
+        const percent = 100 * @as(f64, @floatFromInt(size)) / total;
+        const color = language_colors.get(language) orelse "#8b949e";
+        if (i < legend_size) {
+            try bar.print(a,
+                \\<span class="segment" style="background-color: {s}; width: {d:.3}%;"></span>
+            , .{ color, percent });
+            try legend.print(a,
+                \\<li style="animation-delay: {d}ms;"><span class="dot" style="background-color: {s};"></span><span class="lang">{s}</span><span class="percent">{d:.1}%</span></li>
+                \\
+            , .{ first_delay + i * 80, color, language, percent });
+        } else {
+            other += percent;
+        }
+    }
+    if (other > 0) {
+        try bar.print(a,
+            \\<span class="segment other" style="width: {d:.3}%;"></span>
+        , .{other});
+        try legend.print(a,
+            \\<li style="animation-delay: {d}ms;"><span class="dot other"></span><span class="lang">Other</span><span class="percent">{d:.1}%</span></li>
+            \\
+        , .{ first_delay + legend_size * 80, other });
+    }
+    return .{ .bar = bar.items, .legend = legend.items };
 }
 
 pub fn main(init: std.process.Init) !void {
@@ -245,92 +297,76 @@ pub fn main(init: std.process.Init) !void {
         );
     }
 
-    var aggregate_stats: struct {
-        languages: std.array_hash_map.String(u64),
-        language_colors: std.array_hash_map.String([]const u8),
-        contributions: usize,
-        name: []const u8,
-        languages_total: usize = 0,
-        stars: usize = 0,
-        forks: usize = 0,
-        lines_changed: usize = 0,
-        views: usize = 0,
-        repos: usize = 0,
-    } = .{
-        .contributions = stats.repo_contributions +
-            stats.issue_contributions +
-            stats.commit_contributions +
-            stats.pr_contributions +
-            stats.review_contributions,
-        .languages = try .init(allocator, &.{}, &.{}),
-        .language_colors = try .init(allocator, &.{}, &.{}),
-        .name = stats.name,
-    };
-    defer aggregate_stats.languages.deinit(allocator);
-    defer aggregate_stats.language_colors.deinit(allocator);
+    var language_colors: std.array_hash_map.String([]const u8) =
+        try .init(allocator, &.{}, &.{});
+    defer language_colors.deinit(allocator);
+    var month: Window = try .init(allocator);
+    defer month.deinit(allocator);
+    var year: Window = try .init(allocator);
+    defer year.deinit(allocator);
+    var views: u64 = 0;
     for (stats.repositories) |repository| {
         if (glob.matchAny(exclude_repos orelse &.{}, repository.name) or
             (args.exclude_private and repository.private))
         {
             continue;
         }
-        aggregate_stats.stars += repository.stars;
-        aggregate_stats.forks += repository.forks;
-        aggregate_stats.lines_changed += repository.lines_changed;
-        aggregate_stats.views += repository.views;
-        aggregate_stats.repos += 1;
-        if (repository.languages) |langs| for (langs) |language| {
-            if (glob.matchAny(exclude_langs orelse &.{}, language.name)) {
-                continue;
-            }
-            if (language.color) |color| {
-                try aggregate_stats.language_colors.put(
-                    allocator,
-                    language.name,
-                    color,
-                );
-            }
-            var total = aggregate_stats.languages.get(language.name) orelse 0;
-            total += language.size;
-            try aggregate_stats.languages.put(allocator, language.name, total);
-            aggregate_stats.languages_total += language.size;
-        };
+        views += repository.views;
+        try month.add(allocator, repository.month, repository.languages, exclude_langs orelse &.{}, &language_colors);
+        try year.add(allocator, repository.year, repository.languages, exclude_langs orelse &.{}, &language_colors);
     }
-    aggregate_stats.languages.sort(struct {
-        values: @TypeOf(aggregate_stats.languages.values()),
-        pub fn lessThan(self: @This(), a: usize, b: usize) bool {
-            // Sort in reverse order
-            return self.values[a] > self.values[b];
-        }
-    }{ .values = aggregate_stats.languages.values() });
+    month.sortLanguages();
+    year.sortLanguages();
 
     {
         var arena = std.heap.ArenaAllocator.init(allocator);
         defer arena.deinit();
+        const a = arena.allocator();
+        const updated = try formatDate(a, stats.generated_at);
 
         try writeFile(
             io,
             args.overview_output_file orelse "overview.svg",
-            try overview(
-                &arena,
-                aggregate_stats,
+            try templateFill(
+                a,
                 if (args.overview_template) |template|
-                    try readFile(arena.allocator(), io, template)
+                    try readFile(a, io, template)
                 else
                     embedded_overview_template,
+                .{
+                    .name = stats.name,
+                    .updated = updated,
+                    .views = views,
+                    .month_commits = month.commits,
+                    .month_additions = month.additions,
+                    .month_deletions = month.deletions,
+                    .month_repos = month.repos,
+                    .year_commits = year.commits,
+                    .year_additions = year.additions,
+                    .year_deletions = year.deletions,
+                    .year_repos = year.repos,
+                },
             ),
         );
 
+        const month_bar = try languageBar(a, month, language_colors, 200);
+        const year_bar = try languageBar(a, year, language_colors, 600);
         try writeFile(
             io,
             args.languages_output_file orelse "languages.svg",
-            try languages(
-                &arena,
-                aggregate_stats,
+            try templateFill(
+                a,
                 if (args.languages_template) |template|
-                    try readFile(arena.allocator(), io, template)
+                    try readFile(a, io, template)
                 else
                     embedded_languages_template,
+                .{
+                    .updated = updated,
+                    .month_bar = month_bar.bar,
+                    .month_legend = month_bar.legend,
+                    .year_bar = year_bar.bar,
+                    .year_legend = year_bar.legend,
+                },
             ),
         );
     }
