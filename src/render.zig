@@ -91,7 +91,7 @@ pub fn xmlEscape(a: std.mem.Allocator, s: []const u8) ![]const u8 {
 }
 
 /// Number of named languages in the comparison table; the rest are grouped as "Other"
-const legend_size = 5;
+const legend_size = 4;
 /// Number of named languages in the compact profile strip
 const strip_size = 4;
 

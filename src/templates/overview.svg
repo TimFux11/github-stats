@@ -1,4 +1,4 @@
-<svg id="gh-dark-mode-only" width="440" height="280" viewBox="0 0 440 280" xmlns="http://www.w3.org/2000/svg">
+<svg id="gh-dark-mode-only" width="440" height="276" viewBox="0 0 440 276" xmlns="http://www.w3.org/2000/svg">
 <style>
 #gh-dark-mode-only {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
@@ -11,7 +11,7 @@
   --text: #1f2328;
   --text-quiet: #4b5563;
   --muted: #59636e;
-  --accent: #0969da;
+  --accent: #0d9488;
   --green: #23783b;
   --green-quiet: #427d55;
   --red: #b33a42;
@@ -27,7 +27,7 @@
   --text: #e6edf3;
   --text-quiet: #9da7b3;
   --muted: #9da7b3;
-  --accent: #4493f8;
+  --accent: #2dd4bf;
   --green: #56b870;
   --green-quiet: #4c9662;
   --red: #df706b;
@@ -99,7 +99,7 @@
   align-items: center;
   font-size: 13.5px;
   color: var(--muted);
-  padding: 12px 10px 12px 0;
+  padding: 11.5px 10px 11.5px 0;
   border-top: 1px solid var(--hairline);
 }
 
@@ -123,7 +123,7 @@
   font-weight: 600;
   color: var(--text);
   background: var(--surface);
-  padding: 12px 12px;
+  padding: 11.5px 12px;
 }
 
 .val.col-30.last {
@@ -133,7 +133,7 @@
 .val.col-12 {
   font-weight: 500;
   color: var(--text-quiet);
-  padding: 12px 4px 12px 12px;
+  padding: 11.5px 4px 11.5px 12px;
 }
 
 .val.col-30.add { color: var(--green); }
@@ -141,8 +141,8 @@
 .val.col-30.del { color: var(--red); }
 .val.col-12.del { color: var(--red-quiet); }
 </style>
-<rect x="0.5" y="0.5" width="439" height="279" rx="10" id="background" />
-<foreignObject x="0" y="0" width="440" height="280">
+<rect x="0.5" y="0.5" width="439" height="275" rx="10" id="background" />
+<foreignObject x="0" y="0" width="440" height="276">
 <div xmlns="http://www.w3.org/1999/xhtml" class="card">
 
 <div class="header">
