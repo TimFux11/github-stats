@@ -77,15 +77,15 @@
 <line x1="0" y1="0.5" x2="680" y2="0.5" stroke="var(--hairline)" stroke-width="1" />
 
 <text x="0" y="25" class="kicker"><tspan class="accent">RECENT ACTIVITY</tspan><tspan class="sep"> · </tspan><tspan>LAST 30 DAYS</tspan></text>
-<text x="680" y="25" text-anchor="end" class="meta"><tspan class="strong">13</tspan> active repos <tspan class="sep">·</tspan> <tspan class="strong">6,011</tspan> commits <tspan class="sep">·</tspan> Dec 16, 2026</text>
+<text x="680" y="25" text-anchor="end" class="meta"><tspan class="strong">13</tspan> active repos <tspan class="sep">·</tspan> <tspan class="strong">6,052</tspan> commits <tspan class="sep">·</tspan> Dec 17, 2026</text>
 
 <rect x="0" y="38" width="680" height="8" rx="4" fill="var(--track)" />
 <g clip-path="url(#bar-clip)">
-<rect x="0.00" y="38" width="424.30" height="8" fill="#3178c6" />
-<rect x="425.80" y="38" width="88.76" height="8" fill="#2ea88a" />
-<rect x="516.06" y="38" width="54.46" height="8" fill="#e07a5f" />
-<rect x="572.01" y="38" width="28.54" height="8" fill="#eab308" />
-<rect x="602.05" y="38" width="77.95" height="8" fill="var(--other)" />
+<rect x="0.00" y="38" width="425.25" height="8" fill="#3178c6" />
+<rect x="426.75" y="38" width="88.41" height="8" fill="#2ea88a" />
+<rect x="516.67" y="38" width="54.24" height="8" fill="#e07a5f" />
+<rect x="572.41" y="38" width="28.42" height="8" fill="#eab308" />
+<rect x="602.33" y="38" width="77.67" height="8" fill="var(--other)" />
 
 </g>
 
