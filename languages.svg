@@ -214,9 +214,9 @@
 
 <div class="bars">
 <span class="bar-label m30">30d</span>
-<div class="bar"><span class="segment" style="background-color: #3178c6; width: 62.481%;"></span><span class="segment" style="background-color: #2ea88a; width: 13.367%;"></span><span class="segment" style="background-color: #e07a5f; width: 8.314%;"></span><span class="segment" style="background-color: #eab308; width: 4.372%;"></span><span class="segment other" style="width: 11.467%;"></span></div>
+<div class="bar"><span class="segment" style="background-color: #3178c6; width: 62.656%;"></span><span class="segment" style="background-color: #2ea88a; width: 13.374%;"></span><span class="segment" style="background-color: #e07a5f; width: 8.255%;"></span><span class="segment" style="background-color: #eab308; width: 4.342%;"></span><span class="segment other" style="width: 11.373%;"></span></div>
 <span class="bar-label m12">12m</span>
-<div class="bar"><span class="segment" style="background-color: #3178c6; width: 65.664%;"></span><span class="segment" style="background-color: #2ea88a; width: 11.437%;"></span><span class="segment" style="background-color: #e07a5f; width: 6.824%;"></span><span class="segment" style="background-color: #eab308; width: 4.566%;"></span><span class="segment other" style="width: 11.509%;"></span></div>
+<div class="bar"><span class="segment" style="background-color: #3178c6; width: 65.789%;"></span><span class="segment" style="background-color: #2ea88a; width: 11.454%;"></span><span class="segment" style="background-color: #e07a5f; width: 6.785%;"></span><span class="segment" style="background-color: #eab308; width: 4.541%;"></span><span class="segment other" style="width: 11.432%;"></span></div>
 </div>
 
 <div class="table">
@@ -224,20 +224,20 @@
 <div class="col-head col-30">Last 30 days</div>
 <div class="col-head col-12">Last 12 months</div>
 <div class="lang-cell"><span class="dot" style="background-color: #3178c6;"></span><span class="lang">TypeScript</span></div>
-<div class="val col-30">62.5%</div>
-<div class="val col-12">65.7%</div>
+<div class="val col-30">62.7%</div>
+<div class="val col-12">65.8%</div>
 <div class="lang-cell"><span class="dot" style="background-color: #2ea88a;"></span><span class="lang">Python</span></div>
 <div class="val col-30">13.4%</div>
-<div class="val col-12">11.4%</div>
+<div class="val col-12">11.5%</div>
 <div class="lang-cell"><span class="dot" style="background-color: #e07a5f;"></span><span class="lang">Rust</span></div>
 <div class="val col-30">8.3%</div>
 <div class="val col-12">6.8%</div>
 <div class="lang-cell"><span class="dot" style="background-color: #eab308;"></span><span class="lang">JavaScript</span></div>
-<div class="val col-30">4.4%</div>
-<div class="val col-12">4.6%</div>
+<div class="val col-30">4.3%</div>
+<div class="val col-12">4.5%</div>
 <div class="lang-cell"><span class="dot other"></span><span class="lang other">Other</span></div>
-<div class="val col-30 last muted">11.5%</div>
-<div class="val col-12 muted">11.5%</div>
+<div class="val col-30 last muted">11.4%</div>
+<div class="val col-12 muted">11.4%</div>
 
 </div>
 

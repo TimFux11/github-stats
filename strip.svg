@@ -77,18 +77,18 @@
 <line x1="0" y1="0.5" x2="680" y2="0.5" stroke="var(--hairline)" stroke-width="1" />
 
 <text x="0" y="25" class="kicker"><tspan class="accent">RECENT ACTIVITY</tspan><tspan class="sep"> · </tspan><tspan>LAST 30 DAYS</tspan></text>
-<text x="680" y="25" text-anchor="end" class="meta"><tspan class="strong">13</tspan> active repos <tspan class="sep">·</tspan> <tspan class="strong">6,029</tspan> commits <tspan class="sep">·</tspan> Dec 18, 2026</text>
+<text x="680" y="25" text-anchor="end" class="meta"><tspan class="strong">13</tspan> active repos <tspan class="sep">·</tspan> <tspan class="strong">5,974</tspan> commits <tspan class="sep">·</tspan> Dec 19, 2026</text>
 
 <rect x="0" y="38" width="680" height="8" rx="4" fill="var(--track)" />
 <g clip-path="url(#bar-clip)">
-<rect x="0.00" y="38" width="423.37" height="8" fill="#3178c6" />
-<rect x="424.87" y="38" width="89.40" height="8" fill="#2ea88a" />
-<rect x="515.77" y="38" width="55.03" height="8" fill="#e07a5f" />
-<rect x="572.30" y="38" width="28.23" height="8" fill="#eab308" />
-<rect x="602.03" y="38" width="77.97" height="8" fill="var(--other)" />
+<rect x="0.00" y="38" width="424.56" height="8" fill="#3178c6" />
+<rect x="426.06" y="38" width="89.44" height="8" fill="#2ea88a" />
+<rect x="517.00" y="38" width="54.64" height="8" fill="#e07a5f" />
+<rect x="573.13" y="38" width="28.03" height="8" fill="#eab308" />
+<rect x="602.66" y="38" width="77.34" height="8" fill="var(--other)" />
 
 </g>
 
-<text x="0" y="67" class="legend"><tspan fill="#3178c6">●</tspan><tspan class="lang"> TypeScript</tspan><tspan class="pct"> 63%</tspan><tspan dx="14" fill="#2ea88a">●</tspan><tspan class="lang"> Python</tspan><tspan class="pct"> 13%</tspan><tspan dx="14" fill="#e07a5f">●</tspan><tspan class="lang"> Rust</tspan><tspan class="pct"> 8%</tspan><tspan dx="14" fill="#eab308">●</tspan><tspan class="lang"> JavaScript</tspan><tspan class="pct"> 4%</tspan><tspan dx="14" fill="var(--other)">●</tspan><tspan class="lang"> Other</tspan><tspan class="pct"> 12%</tspan></text>
+<text x="0" y="67" class="legend"><tspan fill="#3178c6">●</tspan><tspan class="lang"> TypeScript</tspan><tspan class="pct"> 63%</tspan><tspan dx="14" fill="#2ea88a">●</tspan><tspan class="lang"> Python</tspan><tspan class="pct"> 14%</tspan><tspan dx="14" fill="#e07a5f">●</tspan><tspan class="lang"> Rust</tspan><tspan class="pct"> 8%</tspan><tspan dx="14" fill="#eab308">●</tspan><tspan class="lang"> JavaScript</tspan><tspan class="pct"> 4%</tspan><tspan dx="14" fill="var(--other)">●</tspan><tspan class="lang"> Other</tspan><tspan class="pct"> 11%</tspan></text>
 <text x="680" y="67" text-anchor="end" class="note">by active repo size</text>
 </svg>

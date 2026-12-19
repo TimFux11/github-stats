@@ -147,7 +147,7 @@
 
 <div class="header">
 <span class="title">GitHub activity</span>
-<span class="subtitle">own repos · Dec 18, 2026</span>
+<span class="subtitle">own repos · Dec 19, 2026</span>
 </div>
 
 <div class="table">
@@ -156,20 +156,20 @@
 <div class="col-head col-12">Last 12 months</div>
 
 <div class="label"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="15" height="15"><path d="M11.93 8.5a4.002 4.002 0 0 1-7.86 0H.75a.75.75 0 0 1 0-1.5h3.32a4.002 4.002 0 0 1 7.86 0h3.32a.75.75 0 0 1 0 1.5Zm-1.43-.75a2.5 2.5 0 1 0-5 0 2.5 2.5 0 0 0 5 0Z"></path></svg>Commits</div>
-<div class="val col-30">6,029</div>
-<div class="val col-12">12,574</div>
+<div class="val col-30">5,974</div>
+<div class="val col-12">12,643</div>
 
 <div class="label"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="15" height="15"><path d="M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5a.75.75 0 0 1 0-1.5h1.75v-2h-8a1 1 0 0 0-.714 1.7.75.75 0 1 1-1.072 1.05A2.495 2.495 0 0 1 2 11.5Zm10.5-1h-8a1 1 0 0 0-1 1v6.708A2.486 2.486 0 0 1 4.5 9h8ZM5 12.25a.25.25 0 0 1 .25-.25h3.5a.25.25 0 0 1 .25.25v3.25a.25.25 0 0 1-.4.2l-1.45-1.087a.249.249 0 0 0-.3 0L5.4 15.7a.25.25 0 0 1-.4-.2Z"></path></svg>Active repos</div>
 <div class="val col-30">13</div>
 <div class="val col-12">23</div>
 
 <div class="label"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="15" height="15"><path d="M7.75 2a.75.75 0 0 1 .75.75V7h4.25a.75.75 0 0 1 0 1.5H8.5v4.25a.75.75 0 0 1-1.5 0V8.5H2.75a.75.75 0 0 1 0-1.5H7V2.75A.75.75 0 0 1 7.75 2Z"></path></svg>Lines added</div>
-<div class="val col-30 add">+1,461,545</div>
-<div class="val col-12 add">+3,618,079</div>
+<div class="val col-30 add">+1,478,873</div>
+<div class="val col-12 add">+3,641,428</div>
 
 <div class="label"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="15" height="15"><path d="M2 7.75A.75.75 0 0 1 2.75 7h10a.75.75 0 0 1 0 1.5h-10A.75.75 0 0 1 2 7.75Z"></path></svg>Lines removed</div>
-<div class="val col-30 del last">−786,160</div>
-<div class="val col-12 del">−1,136,222</div>
+<div class="val col-30 del last">−788,848</div>
+<div class="val col-12 del">−1,139,144</div>
 </div>
 
 </div>
