@@ -214,9 +214,9 @@
 
 <div class="bars">
 <span class="bar-label m30">30d</span>
-<div class="bar"><span class="segment" style="background-color: #3178c6; width: 58.666%;"></span><span class="segment" style="background-color: #2ea88a; width: 17.099%;"></span><span class="segment" style="background-color: #e07a5f; width: 10.588%;"></span><span class="segment" style="background-color: #eab308; width: 4.527%;"></span><span class="segment other" style="width: 9.120%;"></span></div>
+<div class="bar"><span class="segment" style="background-color: #3178c6; width: 58.682%;"></span><span class="segment" style="background-color: #2ea88a; width: 17.080%;"></span><span class="segment" style="background-color: #e07a5f; width: 10.577%;"></span><span class="segment" style="background-color: #eab308; width: 4.522%;"></span><span class="segment other" style="width: 9.138%;"></span></div>
 <span class="bar-label m12">12m</span>
-<div class="bar"><span class="segment" style="background-color: #3178c6; width: 65.435%;"></span><span class="segment" style="background-color: #2ea88a; width: 11.773%;"></span><span class="segment" style="background-color: #e07a5f; width: 6.979%;"></span><span class="segment" style="background-color: #eab308; width: 4.507%;"></span><span class="segment other" style="width: 11.306%;"></span></div>
+<div class="bar"><span class="segment" style="background-color: #3178c6; width: 65.441%;"></span><span class="segment" style="background-color: #2ea88a; width: 11.765%;"></span><span class="segment" style="background-color: #e07a5f; width: 6.975%;"></span><span class="segment" style="background-color: #eab308; width: 4.504%;"></span><span class="segment other" style="width: 11.316%;"></span></div>
 </div>
 
 <div class="table">
