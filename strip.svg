@@ -77,7 +77,7 @@
 <line x1="0" y1="0.5" x2="680" y2="0.5" stroke="var(--hairline)" stroke-width="1" />
 
 <text x="0" y="25" class="kicker"><tspan class="accent">RECENT ACTIVITY</tspan><tspan class="sep"> · </tspan><tspan>LAST 30 DAYS</tspan></text>
-<text x="680" y="25" text-anchor="end" class="meta"><tspan class="strong">11</tspan> active repos <tspan class="sep">·</tspan> <tspan class="strong">7,251</tspan> commits <tspan class="sep">·</tspan> Jan 1, 2027</text>
+<text x="680" y="25" text-anchor="end" class="meta"><tspan class="strong">11</tspan> active repos <tspan class="sep">·</tspan> <tspan class="strong">6,663</tspan> commits <tspan class="sep">·</tspan> Jan 2, 2027</text>
 
 <rect x="0" y="38" width="680" height="8" rx="4" fill="var(--track)" />
 <g clip-path="url(#bar-clip)">
